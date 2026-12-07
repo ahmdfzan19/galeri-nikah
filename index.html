@@ -64,7 +64,11 @@
   <section id="tab-galeri">
     <p id="galleryCount" class="text-center text-xs text-stone-400 mt-6"></p>
     <div id="selectBar" class="hidden text-center mt-3 mb-4">
-      <button id="btnSelectMode" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow" style="background:#A98548">☑️ Pilih Foto buat Diunduh</button>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button id="btnSelectMode" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow" style="background:#A98548">☑️ Pilih Foto buat Diunduh</button>
+        <button id="btnCollageEntry" class="px-4 py-2 rounded-full text-xs font-semibold bg-white shadow border" style="color:#A98548; border-color:#D8C9A8">🎞 Buat Kolase Photobooth</button>
+      </div>
+      <p id="collageHint" class="hidden text-xs text-stone-400 mt-2">Pilih 2–4 foto, lalu tekan tombol 🎞 Kolase di bilah bawah ya 🤍</p>
     </div>
     <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     <div id="galleryEmpty" class="hidden text-center py-16">
@@ -120,7 +124,10 @@
       <button id="btnWish" class="btn-gold w-full mt-4 py-3.5 rounded-xl font-semibold text-sm">Kirim Ucapan 💌</button>
       <div id="wishStatus" class="text-sm text-center mt-3"></div>
     </div>
-    <div id="wishWall" class="grid sm:grid-cols-2 gap-3 mt-5"></div>
+    <div class="flex justify-end mt-5">
+      <button id="btnWishDelMode" class="text-xs font-semibold text-stone-400">🗑 Hapus Ucapan</button>
+    </div>
+    <div id="wishWall" class="grid sm:grid-cols-2 gap-3 mt-2"></div>
     <p id="wishEmpty" class="text-center text-stone-400 text-sm py-8 hidden">Belum ada ucapan — jadilah yang pertama menulis doa buat pengantin 🤍</p>
   </section>
 
@@ -155,6 +162,22 @@
     <div class="flex gap-2 mt-5">
       <button id="delCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
       <button id="delConfirm" class="flex-1 py-3 rounded-full text-white text-sm font-semibold" style="background:#C0392B">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal hapus ucapan -->
+<div id="wDelModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-5" style="background:rgba(40,32,18,.45)">
+  <div class="card rounded-3xl p-6 w-full max-w-sm shadow-xl">
+    <h3 id="wDelTitle" class="font-display text-xl font-semibold">Hapus ucapan ini?</h3>
+    <p id="wDelText" class="text-sm text-stone-500 mt-1.5"></p>
+    <label class="block mt-4 text-sm font-semibold">Kode hapus (khusus pengantin)</label>
+    <input id="wDelCode" type="password" placeholder="Masukkan kode rahasia kamu" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+    <input id="wDelCode2" type="password" placeholder="Ulangi kode yang sama" class="hidden mt-2 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+    <p id="wDelError" class="hidden text-sm text-red-600 mt-2"></p>
+    <div class="flex gap-2 mt-5">
+      <button id="wDelCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
+      <button id="wDelConfirm" class="flex-1 py-3 rounded-full text-white text-sm font-semibold" style="background:#C0392B">Ya, Hapus</button>
     </div>
   </div>
 </div>
@@ -390,6 +413,7 @@ function setSelectMode(on) {
   selectMode = on;
   if (!on) selectedIds.clear();
   $("zipBar").classList.toggle("hidden", !on);
+  if (!on) $("collageHint").classList.add("hidden");
   $("btnSelectMode").textContent = on ? "☑️ Mode Pilih Aktif — ketuk foto untuk memilih" : "☑️ Pilih Foto buat Diunduh";
   updateZipBar(); renderGallery();
 }
@@ -398,6 +422,10 @@ function toggleSelect(id) {
   updateZipBar(); renderGallery();
 }
 $("btnSelectMode").addEventListener("click", () => setSelectMode(!selectMode));
+$("btnCollageEntry").addEventListener("click", () => {
+  if (!selectMode) setSelectMode(true);
+  $("collageHint").classList.remove("hidden");
+});
 $("btnSelectDone").addEventListener("click", () => setSelectMode(false));
 $("btnSelectAll").addEventListener("click", () => {
   if (photos.length && selectedIds.size === photos.length) selectedIds.clear();
@@ -582,11 +610,13 @@ async function loadWishes() {
 function renderWishes() {
   $("wishEmpty").classList.toggle("hidden", wishes.length > 0);
   $("wishWall").innerHTML = wishes.map((w) => `
-    <div class="card rounded-3xl p-5 shadow-sm fade-in">
-      <p class="text-[15px] leading-relaxed text-stone-700">“${esc(w.message)}”</p>
+    <div class="card rounded-3xl p-5 shadow-sm fade-in relative">
+      ${wishDelMode ? `<button data-delwish="${w.id}" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-red-50 text-red-500 text-[13px] leading-none">🗑</button>` : ""}
+      <p class="text-[15px] leading-relaxed text-stone-700 ${wishDelMode ? "pr-8" : ""}">“${esc(w.message)}”</p>
       <p class="mt-3 text-xs font-semibold" style="color:var(--gold)">— ${esc(w.name)}</p>
       <p class="text-[11px] text-stone-400 mt-0.5">${timeAgo(w.created_at)}</p>
     </div>`).join("");
+  $("wishWall").querySelectorAll("[data-delwish]").forEach((b) => b.addEventListener("click", () => openWishDel(b.dataset.delwish)));
 }
 $("wishName").value = localStorage.getItem("galeriNikahName") || "";
 $("btnWish").addEventListener("click", async () => {
@@ -602,6 +632,63 @@ $("btnWish").addEventListener("click", async () => {
   st.innerHTML = '<span class="text-emerald-700 font-semibold">Ucapanmu sudah terpajang di dinding 🤍</span>';
   burstHearts($("btnWish"));
   loadWishes();
+});
+
+/* ---------- Hapus Ucapan (kode yang sama dengan hapus foto) ---------- */
+let wishDelMode = false;
+let pendingWishId = null;
+let wSetupMode = false;
+$("btnWishDelMode").addEventListener("click", () => {
+  wishDelMode = !wishDelMode;
+  $("btnWishDelMode").textContent = wishDelMode ? "✓ Selesai Menghapus" : "🗑 Hapus Ucapan";
+  renderWishes();
+});
+async function openWishDel(id) {
+  pendingWishId = id;
+  $("wDelError").classList.add("hidden");
+  let isSet = true;
+  try { const { data } = await sb.rpc("delete_code_status"); isSet = !!data; } catch (e) {}
+  wSetupMode = !isSet;
+  $("wDelTitle").textContent = wSetupMode ? "Buat Kode Hapus Kamu" : "Hapus ucapan ini?";
+  $("wDelText").textContent = wSetupMode
+    ? "Kode ini cuma kamu yang tahu — kode yang sama juga berlaku buat menghapus foto."
+    : "Ucapan ini akan dihapus permanen dari dinding. Nggak bisa dibatalkan.";
+  $("wDelCode2").classList.toggle("hidden", !wSetupMode);
+  $("wDelConfirm").textContent = wSetupMode ? "Simpan Kode" : "Ya, Hapus";
+  $("wDelCode").value = wSetupMode ? "" : (delCodeMem || "");
+  $("wDelCode2").value = "";
+  $("wDelModal").classList.remove("hidden");
+}
+$("wDelCancel").addEventListener("click", () => $("wDelModal").classList.add("hidden"));
+$("wDelConfirm").addEventListener("click", async () => {
+  const err = $("wDelError");
+  if (wSetupMode) {
+    const c1 = $("wDelCode").value.trim(), c2 = $("wDelCode2").value.trim();
+    if (c1.length < 4) { err.textContent = "Kode minimal 4 karakter."; err.classList.remove("hidden"); return; }
+    if (c1 !== c2) { err.textContent = "Kode dan ulangannya nggak sama."; err.classList.remove("hidden"); return; }
+    const b = $("wDelConfirm"); b.disabled = true; b.textContent = "Menyimpan…";
+    const { data, error } = await sb.rpc("set_delete_code", { p_secret: c1 });
+    b.disabled = false; b.textContent = "Simpan Kode";
+    if (error || data !== true) { err.textContent = "Kode gagal disimpan — mungkin sudah pernah diatur. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
+    delCodeMem = c1; sessionStorage.setItem("galeriDelCode", c1);
+    $("wDelModal").classList.add("hidden");
+    $("wishStatus").innerHTML = '<span class="text-emerald-700 font-semibold">Kode tersimpan 🤍 Tap 🗑 di ucapannya sekali lagi buat menghapus</span>';
+    return;
+  }
+  const code = $("wDelCode").value.trim();
+  if (!code) { err.textContent = "Kode hapus belum diisi."; err.classList.remove("hidden"); return; }
+  const btn = $("wDelConfirm"); btn.disabled = true; btn.textContent = "Menghapus…";
+  const { data, error } = await sb.rpc("delete_wish", { p_id: pendingWishId, p_secret: code });
+  btn.disabled = false; btn.textContent = "Ya, Hapus";
+  if (error) { err.textContent = "Fitur hapus belum aktif atau lagi gangguan. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
+  if (data !== true) {
+    sessionStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    err.textContent = "Kode hapus salah. Coba lagi."; err.classList.remove("hidden");
+    return;
+  }
+  delCodeMem = code; sessionStorage.setItem("galeriDelCode", code);
+  $("wDelModal").classList.add("hidden");
+  await loadWishes();
 });
 
 /* ---------- Slideshow ---------- */
