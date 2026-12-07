@@ -91,6 +91,9 @@
       <p class="font-display text-xl">Belum ada foto di sini</p>
       <p class="text-sm text-stone-500 mt-1">Jadilah yang pertama mengabadikan momen!</p>
     </div>
+    <div id="moreWrap" class="text-center mt-4 hidden">
+      <button id="btnMorePhotos" class="px-5 py-2.5 rounded-full text-[13px] font-semibold bg-white shadow border" style="border-color:#E7DCC4; color:#8A6D3B">Muat Lebih Banyak</button>
+    </div>
   </section>
 
   <!-- ===== TAB UPLOAD ===== -->
@@ -332,6 +335,19 @@ let slideTimer = null, slideIdx = 0, slidePhotos = [];
 
 const likedSet = new Set(JSON.parse(localStorage.getItem("galeriNikahLikes") || "[]"));
 const pubUrl = (path) => sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+function thumbPath(path) { return path.replace(/(\.[a-z0-9]+)$/i, "_thumb$1"); }
+function thumbUrl(path) { return pubUrl(thumbPath(path)); }
+async function uploadThumb(path, blob) {
+  try {
+    const bmp = await createImageBitmap(blob);
+    const scale = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const th = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.7));
+    if (th) await sb.storage.from(BUCKET).upload(thumbPath(path), th, { contentType: "image/jpeg" });
+  } catch (e) { /* thumbnail gagal tidak masalah — grid jatuh ke foto penuh */ }
+}
 
 /* ---------- Header & misi ---------- */
 $("coupleNames").textContent = CONFIG.COUPLE_NAMES;
@@ -386,15 +402,22 @@ showTab("upload");
 
 /* ---------- Galeri ---------- */
 let photosLoadedOnce = false;
+let lastPhotosSig = null;
 async function loadPhotos() {
   const { data, error } = await sb.from("photos").select("*").eq("approved", true).order("created_at", { ascending: false });
   if (error) { console.error(error); if (!photosLoadedOnce) setTimeout(loadPhotos, 3000); return; }
   photosLoadedOnce = true;
+  const sig = (data || []).map((x) => x.id + ":" + (x.likes || 0)).join(",");
+  if (sig === lastPhotosSig) return;
+  lastPhotosSig = sig;
   photos = data || [];
   renderGallery();
 }
+let galleryLimit = 60;
 function renderGallery() {
-  const list = photos;
+  const list = photos.slice(0, galleryLimit);
+  $("moreWrap").classList.toggle("hidden", photos.length <= galleryLimit);
+  if (photos.length > galleryLimit) $("btnMorePhotos").textContent = "Muat Lebih Banyak (" + (photos.length - galleryLimit) + " foto lagi)";
   $("galleryCount").textContent = photos.length ? photos.length + " foto dari para tamu 🤍" : "";
   $("galleryEmpty").classList.toggle("hidden", list.length > 0);
   $("selectBar").classList.toggle("hidden", list.length === 0);
@@ -402,7 +425,7 @@ function renderGallery() {
     <button class="photo-tile relative rounded-2xl overflow-hidden aspect-square bg-stone-200 fade-in ${selectMode && sel ? "ring-4 ring-inset" : ""}" data-i="${i}" ${selectMode && sel ? 'style="--tw-ring-color:#A98548"' : ""}>
       ${p.kind === "video"
         ? `<video src="${pubUrl(p.path)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video><span class="absolute inset-0 flex items-center justify-center text-white text-3xl" style="text-shadow:0 1px 8px rgba(0,0,0,.6)">▶</span>`
-        : `<img src="${pubUrl(p.path)}" class="w-full h-full object-cover" loading="lazy" alt="">`}
+        : `<img src="${thumbUrl(p.path)}" onerror="this.onerror=null;this.src='${pubUrl(p.path)}'" class="w-full h-full object-cover" loading="lazy" alt="">`}
       <span class="absolute bottom-0 inset-x-0 text-left px-2.5 py-1.5 text-[11px] text-white font-medium" style="background:linear-gradient(transparent, rgba(0,0,0,.55))">${esc(p.uploader_name || "Tamu")}</span>
       ${selectMode ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full text-[13px] leading-none flex items-center justify-center font-bold" style="background:${sel ? "#A98548" : "rgba(255,255,255,.8)"}; color:${sel ? "#fff" : "transparent"}; border:2px solid #A98548">✓</span>` : ""}
     </button>`; }).join("");
@@ -411,6 +434,8 @@ function renderGallery() {
     if (selectMode) toggleSelect(photos[i].id); else openLightbox(i);
   }));
 }
+
+$("btnMorePhotos").addEventListener("click", () => { galleryLimit += 60; renderGallery(); });
 
 /* ---------- Lightbox ---------- */
 function openLightbox(i) {
@@ -519,7 +544,7 @@ async function loadPrewed() {
   $("prewedEmpty").classList.toggle("hidden", gridItems.length > 0);
   $("prewedGrid").innerHTML = gridItems.map((p, i) => `
     <button class="photo-tile relative rounded-2xl overflow-hidden aspect-square bg-stone-200 fade-in" data-pw="${i}">
-      <img src="${pubUrl(p.path)}" class="w-full h-full object-cover" loading="lazy" alt="">
+      <img src="${thumbUrl(p.path)}" onerror="this.onerror=null;this.src='${pubUrl(p.path)}'" class="w-full h-full object-cover" loading="lazy" alt="">
       ${pwDelMode ? `<span data-delpw="${p.rid}" class="absolute top-1.5 right-1.5 w-9 h-9 rounded-full bg-red-500 text-white text-[15px] leading-none flex items-center justify-center shadow">🗑</span>` : ""}
     </button>`).join("");
   $("prewedGrid").querySelectorAll("[data-pw]").forEach((el) => el.addEventListener("click", (e) => {
@@ -648,6 +673,7 @@ $("btnPwUpload").addEventListener("click", async () => {
       const path = `prewed/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.jpg`;
       const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
       if (up.error) throw up.error;
+      await uploadThumb(path, blob);
       const { data, error } = await sb.rpc("add_prewed_photo", { p_path: path, p_caption: $("pwCaption").value.trim(), p_secret: delCodeMem });
       if (error) throw error;
       if (data !== true) { codeWrong = true; fail++; continue; }
@@ -714,6 +740,7 @@ $("btnUpload").addEventListener("click", async () => {
       const path = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
       const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: isVideo ? f.type : "image/jpeg" });
       if (up.error) throw up.error;
+      if (!isVideo) await uploadThumb(path, blob);
       const ins = await sb.from("photos").insert({
         uploader_name: name, path, caption: $("upCaption").value.trim(),
         mission: "", kind: isVideo ? "video" : "image",
