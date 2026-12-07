@@ -491,7 +491,13 @@ function composePrint(p) {
 $("lbPrev").addEventListener("click", () => { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; renderLb(); });
 $("lbNext").addEventListener("click", () => { lbIdx = (lbIdx + 1) % lbList.length; renderLb(); });
 $("lbLike").addEventListener("click", async () => {
-  const p = lbList[lbIdx]; if (!p || likedSet.has(p.id)) return;
+  const p = lbList[lbIdx]; if (!p) return;
+  if (likedSet.has(p.id)) {
+    likedSet.delete(p.id); localStorage.setItem("galeriNikahLikes", JSON.stringify([...likedSet]));
+    p.likes = Math.max(0, (p.likes || 0) - 1); renderLb();
+    await sb.rpc("decrement_like", { photo_id: p.id });
+    return;
+  }
   likedSet.add(p.id); localStorage.setItem("galeriNikahLikes", JSON.stringify([...likedSet]));
   p.likes = (p.likes || 0) + 1; renderLb();
   burstHearts($("lbLike"));
