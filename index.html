@@ -148,6 +148,17 @@
     </div>
     <div id="prewedGrid" class="grid grid-cols-2 gap-2.5 mt-5"></div>
     <p id="prewedEmpty" class="hidden text-center text-stone-400 text-sm py-10">Foto prewed belum ditambahkan</p>
+    <div class="text-center mt-6">
+      <button id="btnPwAdd" class="text-xs font-semibold text-stone-400">＋ Tambah Foto (khusus pengantin)</button>
+    </div>
+    <div id="pwPanel" class="hidden card rounded-3xl p-5 mt-4 shadow-sm">
+      <label class="block text-sm font-semibold">Pilih foto (bisa banyak sekaligus)</label>
+      <input id="pwFiles" type="file" accept="image/*" multiple class="mt-2 w-full text-sm">
+      <label class="block mt-4 text-sm font-semibold">Caption <span class="font-normal text-stone-400">(opsional, sama buat semua foto)</span></label>
+      <input id="pwCaption" type="text" maxlength="120" placeholder="cth: Prewed di Kota Lama" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+      <button id="btnPwUpload" class="btn-gold w-full mt-4 py-3 rounded-xl font-semibold text-sm">Upload ke Galeri Prewed</button>
+      <div id="pwStatus" class="text-sm text-center mt-3"></div>
+    </div>
   </section>
 
 </main>
@@ -182,6 +193,22 @@
     <div class="flex gap-2 mt-5">
       <button id="delCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
       <button id="delConfirm" class="flex-1 py-3 rounded-full text-white text-sm font-semibold" style="background:#C0392B">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal kode pengantin (panel prewed) -->
+<div id="pwModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-5" style="background:rgba(40,32,18,.45)">
+  <div class="card rounded-3xl p-6 w-full max-w-sm shadow-xl">
+    <h3 id="pwTitle" class="font-display text-xl font-semibold">Kode Pengantin</h3>
+    <p id="pwText" class="text-sm text-stone-500 mt-1.5"></p>
+    <label class="block mt-4 text-sm font-semibold">Kode kamu</label>
+    <input id="pwCode" type="password" placeholder="Masukkan kode rahasia kamu" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+    <input id="pwCode2" type="password" placeholder="Ulangi kode yang sama" class="hidden mt-2 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+    <p id="pwError" class="hidden text-sm text-red-600 mt-2"></p>
+    <div class="flex gap-2 mt-5">
+      <button id="pwCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
+      <button id="pwConfirm" class="btn-gold flex-1 py-3 rounded-full text-sm font-semibold">Lanjut</button>
     </div>
   </div>
 </div>
@@ -376,6 +403,75 @@ async function loadPrewed() {
   }));
 }
 
+/* ---------- Tambah Foto Prewed (berkode pengantin) ---------- */
+let pwSetupMode = false;
+$("btnPwAdd").addEventListener("click", async () => {
+  if (delCodeMem) { $("pwPanel").classList.remove("hidden"); $("btnPwAdd").classList.add("hidden"); return; }
+  $("pwError").classList.add("hidden");
+  let isSet = true;
+  try { const { data } = await sb.rpc("delete_code_status"); isSet = !!data; } catch (e) {}
+  pwSetupMode = !isSet;
+  $("pwTitle").textContent = pwSetupMode ? "Buat Kode Pengantin Kamu" : "Kode Pengantin";
+  $("pwText").textContent = pwSetupMode
+    ? "Kode ini dipakai buat nambah foto prewed — dan kode yang sama juga berlaku buat menghapus foto & ucapan."
+    : "Masukkan kode kamu buat membuka panel upload prewed.";
+  $("pwCode2").classList.toggle("hidden", !pwSetupMode);
+  $("pwConfirm").textContent = pwSetupMode ? "Simpan Kode" : "Lanjut";
+  $("pwCode").value = ""; $("pwCode2").value = "";
+  $("pwModal").classList.remove("hidden");
+});
+$("pwCancel").addEventListener("click", () => $("pwModal").classList.add("hidden"));
+$("pwConfirm").addEventListener("click", async () => {
+  const err = $("pwError");
+  if (pwSetupMode) {
+    const c1 = $("pwCode").value.trim(), c2 = $("pwCode2").value.trim();
+    if (c1.length < 4) { err.textContent = "Kode minimal 4 karakter."; err.classList.remove("hidden"); return; }
+    if (c1 !== c2) { err.textContent = "Kode dan ulangannya nggak sama."; err.classList.remove("hidden"); return; }
+    const b = $("pwConfirm"); b.disabled = true; b.textContent = "Menyimpan…";
+    const { data, error } = await sb.rpc("set_delete_code", { p_secret: c1 });
+    b.disabled = false; b.textContent = "Simpan Kode";
+    if (error || data !== true) { err.textContent = "Kode gagal disimpan — mungkin sudah pernah diatur. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
+    delCodeMem = c1; sessionStorage.setItem("galeriDelCode", c1);
+  } else {
+    const code = $("pwCode").value.trim();
+    if (!code) { err.textContent = "Kode belum diisi."; err.classList.remove("hidden"); return; }
+    delCodeMem = code; sessionStorage.setItem("galeriDelCode", code);
+  }
+  $("pwModal").classList.add("hidden");
+  $("pwPanel").classList.remove("hidden");
+  $("btnPwAdd").classList.add("hidden");
+});
+$("btnPwUpload").addEventListener("click", async () => {
+  const files = [...$("pwFiles").files];
+  if (!files.length) { $("pwStatus").innerHTML = '<span class="text-red-600">Pilih fotonya dulu ya 🙏</span>'; return; }
+  const btn = $("btnPwUpload"); btn.disabled = true;
+  let ok = 0, fail = 0, codeWrong = false;
+  for (let i = 0; i < files.length; i++) {
+    $("pwStatus").textContent = `Mengirim ${i + 1} dari ${files.length}…`;
+    try {
+      const blob = await compressImage(files[i]);
+      const path = `prewed/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.jpg`;
+      const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+      if (up.error) throw up.error;
+      const { data, error } = await sb.rpc("add_prewed_photo", { p_path: path, p_caption: $("pwCaption").value.trim(), p_secret: delCodeMem });
+      if (error) throw error;
+      if (data !== true) { codeWrong = true; fail++; continue; }
+      ok++;
+    } catch (e) { console.error(e); fail++; }
+  }
+  btn.disabled = false;
+  if (codeWrong && !ok) {
+    sessionStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    $("pwStatus").innerHTML = '<span class="text-red-600">Kode pengantin salah — panel dikunci lagi. Tap "Tambah Foto" dan coba lagi.</span>';
+    $("pwPanel").classList.add("hidden"); $("btnPwAdd").classList.remove("hidden");
+    return;
+  }
+  $("pwStatus").innerHTML = ok
+    ? `<span class="text-emerald-700 font-semibold">✅ ${ok} foto masuk Galeri Prewed 🤍</span>` + (fail ? `<br><span class="text-red-600">${fail} file gagal.</span>` : "")
+    : '<span class="text-red-600">Gagal mengirim foto. Coba lagi ya 🙏</span>';
+  if (ok) { $("pwFiles").value = ""; prewedLoaded = false; await loadPrewed(); }
+});
+
 /* ---------- Upload ---------- */
 function uploadClosed() { return CONFIG.UPLOAD_CLOSES_AT && new Date() > new Date(CONFIG.UPLOAD_CLOSES_AT); }
 function renderPreviews() {
@@ -454,6 +550,11 @@ function setSelectMode(on) {
   $("btnSelectMode").textContent = on ? "☑️ Mode Pilih Aktif" : "☑️ Pilih Foto";
   $("btnCollageEntry").classList.toggle("hidden", on);
   $("btnSlideshow").classList.toggle("hidden", on);
+  const kolaseOnly = on && collageMode;
+  $("btnSelectAll").classList.toggle("hidden", kolaseOnly);
+  $("btnZip").classList.toggle("hidden", kolaseOnly);
+  $("btnDeleteSel").classList.toggle("hidden", kolaseOnly);
+  if (!on) collageMode = false;
   updateZipBar(); renderGallery();
 }
 function toggleSelect(id) {
@@ -461,7 +562,9 @@ function toggleSelect(id) {
   updateZipBar(); renderGallery();
 }
 $("btnSelectMode").addEventListener("click", () => setSelectMode(!selectMode));
+let collageMode = false;
 $("btnCollageEntry").addEventListener("click", () => {
+  collageMode = true;
   if (!selectMode) setSelectMode(true);
   $("collageHint").classList.remove("hidden");
 });
