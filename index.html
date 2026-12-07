@@ -31,6 +31,8 @@
   .chip.on { background: var(--gold); border-color: var(--gold); color:#fff; }
   input, select, textarea { outline: none; }
   input:focus, select:focus, textarea:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(169,133,72,.15); }
+.heart-float { position: fixed; z-index: 80; pointer-events: none; animation: heartUp 1.3s ease-out forwards; }
+@keyframes heartUp { 0% { transform: translate(-50%, 0) scale(.6) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--drift)), -170px) scale(1.15) rotate(var(--spin)); opacity: 0; } }
 </style>
 </head>
 <body class="min-h-screen" style="background:var(--ivory)">
@@ -49,6 +51,7 @@
   <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-center gap-2">
     <button data-tab="galeri" class="tabbtn btn-gold px-4 py-2 rounded-full text-sm font-semibold">Galeri</button>
     <button data-tab="upload" class="tabbtn px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">Upload Foto</button>
+    <button data-tab="ucapan" class="tabbtn px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">Ucapan</button>
     <button id="btnSlideshow" class="px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">▶ Slideshow</button>
   </div>
 </nav>
@@ -103,6 +106,22 @@
 
   </section>
 
+  <!-- ===== TAB UCAPAN ===== -->
+  <section id="tab-ucapan" class="hidden">
+    <div class="card rounded-3xl p-6 mt-6 shadow-sm">
+      <h2 class="font-display text-2xl font-semibold">Dinding Ucapan 💌</h2>
+      <p class="text-sm text-stone-500 mt-1">Tulis doa & ucapan terbaikmu buat kedua mempelai.</p>
+      <label class="block mt-5 text-sm font-semibold">Nama kamu</label>
+      <input id="wishName" type="text" maxlength="60" placeholder="cth: Keluarga Besar Kendal" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+      <label class="block mt-4 text-sm font-semibold">Ucapan</label>
+      <textarea id="wishMsg" rows="3" maxlength="300" placeholder="Selamat menempuh hidup baru…" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white"></textarea>
+      <button id="btnWish" class="btn-gold w-full mt-4 py-3.5 rounded-xl font-semibold text-sm">Kirim Ucapan 💌</button>
+      <div id="wishStatus" class="text-sm text-center mt-3"></div>
+    </div>
+    <div id="wishWall" class="grid sm:grid-cols-2 gap-3 mt-5"></div>
+    <p id="wishEmpty" class="text-center text-stone-400 text-sm py-8 hidden">Belum ada ucapan — jadilah yang pertama menulis doa buat pengantin 🤍</p>
+  </section>
+
 </main>
 
 <footer class="text-center pb-10 text-xs text-stone-400 px-4">
@@ -117,6 +136,7 @@
     <button id="btnSelectAll" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">Pilih Semua</button>
     <button id="btnZip" class="text-xs font-semibold px-3 py-2 rounded-full text-white disabled:opacity-40" style="background:#A98548">⬇ ZIP</button>
     <button id="btnDeleteSel" class="text-xs font-semibold px-3 py-2 rounded-full bg-red-50 text-red-600">🗑 Hapus</button>
+    <button id="btnCollage" class="text-xs font-semibold px-3 py-2 rounded-full bg-amber-50" style="color:#A98548">🎞 Kolase</button>
     <button id="btnSelectDone" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">✕ Selesai</button>
   </div>
 </div>
@@ -210,7 +230,7 @@ $("upName").addEventListener("change", () => localStorage.setItem("galeriNikahNa
 
 /* ---------- Tab ---------- */
 function showTab(name) {
-  ["galeri", "upload"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
+  ["galeri", "upload", "ucapan"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
   document.querySelectorAll(".tabbtn").forEach((b) => {
     const on = b.dataset.tab === name;
     b.classList.toggle("btn-gold", on);
@@ -289,6 +309,7 @@ $("lbLike").addEventListener("click", async () => {
   const p = lbList[lbIdx]; if (!p || likedSet.has(p.id)) return;
   likedSet.add(p.id); localStorage.setItem("galeriNikahLikes", JSON.stringify([...likedSet]));
   p.likes = (p.likes || 0) + 1; renderLb();
+  burstHearts($("lbLike"));
   await sb.rpc("increment_like", { photo_id: p.id });
 });
 document.addEventListener("keydown", (e) => { if (!$("lightbox").classList.contains("hidden")) { if (e.key === "Escape") closeLightbox(); if (e.key === "ArrowLeft") $("lbPrev").click(); if (e.key === "ArrowRight") $("lbNext").click(); } });
@@ -465,6 +486,110 @@ $("delConfirm").addEventListener("click", async () => {
   await loadPhotos();
 });
 
+/* ---------- Hati Beterbangan ---------- */
+function burstHearts(anchorEl) {
+  if (!anchorEl) return;
+  const r = anchorEl.getBoundingClientRect();
+  const glyphs = ["❤️", "🤍", "💛", "✨", "🩷"];
+  for (let i = 0; i < 8; i++) {
+    const s = document.createElement("span");
+    s.className = "heart-float";
+    s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    s.style.left = (r.left + r.width / 2 + (Math.random() * 56 - 28)) + "px";
+    s.style.top = (r.top - 6) + "px";
+    s.style.fontSize = (16 + Math.random() * 16) + "px";
+    s.style.setProperty("--drift", (Math.random() * 90 - 45) + "px");
+    s.style.setProperty("--spin", (Math.random() * 50 - 25) + "deg");
+    s.style.animationDelay = (Math.random() * 0.18) + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1700);
+  }
+}
+
+/* ---------- Kolase Photobooth ---------- */
+$("btnCollage").addEventListener("click", async () => {
+  const imgs = photos.filter((p) => selectedIds.has(p.id) && p.kind !== "video").slice(0, 4);
+  if (imgs.length < 2) { $("zipCount").textContent = "Kolase butuh minimal 2 foto (bukan video)"; return; }
+  const btn = $("btnCollage"); const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "Menyusun…";
+  try {
+    const W = 900, PAD = 36, GAP = 24, FOOT = 250;
+    const cv = document.createElement("canvas");
+    cv.width = W + PAD * 2;
+    cv.height = PAD + imgs.length * W + (imgs.length - 1) * GAP + FOOT;
+    const cx = cv.getContext("2d");
+    cx.fillStyle = "#FFFFFF"; cx.fillRect(0, 0, cv.width, cv.height);
+    const load = (url) => new Promise((res, rej) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    let y = PAD;
+    for (const p of imgs) {
+      const im = await load(pubUrl(p.path));
+      const scale = Math.max(W / im.width, W / im.height);
+      const dw = im.width * scale, dh = im.height * scale;
+      cx.save(); cx.beginPath(); cx.rect(PAD, y, W, W); cx.clip();
+      cx.drawImage(im, PAD + (W - dw) / 2, y + (W - dh) / 2, dw, dh);
+      cx.restore();
+      y += W + GAP;
+    }
+    cx.textAlign = "center";
+    cx.fillStyle = "#2E2A26";
+    cx.font = "600 64px 'Playfair Display', serif";
+    cx.fillText(CONFIG.COUPLE_NAMES, cv.width / 2, y + 78);
+    cx.fillStyle = "#A98548";
+    cx.font = "500 34px 'Plus Jakarta Sans', sans-serif";
+    cx.fillText("🤍 " + (CONFIG.WEDDING_DATE_TEXT || "") + " 🤍", cv.width / 2, y + 138);
+    cx.fillStyle = "#B8AC97";
+    cx.font = "400 26px 'Plus Jakarta Sans', sans-serif";
+    cx.fillText("terima kasih sudah berbagi momen", cv.width / 2, y + 188);
+    const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "kolase-photobooth.jpg";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("zipCount").textContent = "Kolase terunduh 🎞🤍";
+  } catch (e) { $("zipCount").textContent = "Kolase gagal dibuat, coba lagi"; }
+  btn.disabled = false; btn.textContent = old;
+});
+
+/* ---------- Dinding Ucapan ---------- */
+let wishes = [];
+function timeAgo(iso) {
+  const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "baru saja";
+  if (s < 3600) return Math.floor(s / 60) + " menit lalu";
+  if (s < 86400) return Math.floor(s / 3600) + " jam lalu";
+  return Math.floor(s / 86400) + " hari lalu";
+}
+async function loadWishes() {
+  const { data, error } = await sb.from("wishes").select("*").order("created_at", { ascending: false }).limit(200);
+  if (error) { console.error(error); return; }
+  wishes = data || [];
+  renderWishes();
+}
+function renderWishes() {
+  $("wishEmpty").classList.toggle("hidden", wishes.length > 0);
+  $("wishWall").innerHTML = wishes.map((w) => `
+    <div class="card rounded-3xl p-5 shadow-sm fade-in">
+      <p class="text-[15px] leading-relaxed text-stone-700">“${esc(w.message)}”</p>
+      <p class="mt-3 text-xs font-semibold" style="color:var(--gold)">— ${esc(w.name)}</p>
+      <p class="text-[11px] text-stone-400 mt-0.5">${timeAgo(w.created_at)}</p>
+    </div>`).join("");
+}
+$("wishName").value = localStorage.getItem("galeriNikahName") || "";
+$("btnWish").addEventListener("click", async () => {
+  const name = $("wishName").value.trim(), msg = $("wishMsg").value.trim();
+  const st = $("wishStatus");
+  if (!name || !msg) { st.innerHTML = '<span class="text-red-600">Nama dan ucapan wajib diisi ya.</span>'; return; }
+  const btn = $("btnWish"); btn.disabled = true; btn.textContent = "Mengirim…";
+  const { error } = await sb.from("wishes").insert({ name, message: msg });
+  btn.disabled = false; btn.textContent = "Kirim Ucapan 💌";
+  if (error) { st.innerHTML = '<span class="text-red-600">Gagal terkirim, coba lagi ya.</span>'; return; }
+  localStorage.setItem("galeriNikahName", name);
+  $("wishMsg").value = "";
+  st.innerHTML = '<span class="text-emerald-700 font-semibold">Ucapanmu sudah terpajang di dinding 🤍</span>';
+  burstHearts($("btnWish"));
+  loadWishes();
+});
+
 /* ---------- Slideshow ---------- */
 function startSlideshow() {
   if (!photos.length) { alert("Belum ada foto untuk ditampilkan."); return; }
@@ -499,7 +624,8 @@ $("btnStopSlide").addEventListener("click", stopSlideshow);
 
 /* ---------- Init ---------- */
 loadPhotos();
-setInterval(() => { if (document.visibilityState === "visible" && $("lightbox").classList.contains("hidden") && $("slideshow").classList.contains("hidden")) loadPhotos(); }, 20000);
+loadWishes();
+setInterval(() => { if (document.visibilityState === "visible" && $("lightbox").classList.contains("hidden") && $("slideshow").classList.contains("hidden")) { loadPhotos(); loadWishes(); } }, 20000);
 </script>
 </body>
 </html>
