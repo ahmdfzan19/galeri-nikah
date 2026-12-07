@@ -33,6 +33,8 @@
   input:focus, select:focus, textarea:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(169,133,72,.15); }
 .heart-float { position: fixed; z-index: 80; pointer-events: none; animation: heartUp 1.3s ease-out forwards; }
 @keyframes heartUp { 0% { transform: translate(-50%, 0) scale(.6) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--drift)), -170px) scale(1.15) rotate(var(--spin)); opacity: 0; } }
+.bug-float { position: fixed; z-index: 80; pointer-events: none; animation: flutterUp 1.9s ease-out forwards; }
+@keyframes flutterUp { 0% { transform: translate(-50%, 0) scale(.7) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 30% { transform: translate(calc(-50% - 26px), -62px) scale(.95) rotate(-11deg); } 55% { transform: translate(calc(-50% + 24px), -118px) scale(1.05) rotate(9deg); } 80% { transform: translate(calc(-50% - 14px), -168px) scale(1.1) rotate(-6deg); } 100% { transform: translate(calc(-50% + var(--drift)), -215px) scale(1.15) rotate(0deg); opacity: 0; } }
 </style>
 </head>
 <body class="min-h-screen" style="background:var(--ivory)">
@@ -503,6 +505,18 @@ function burstHearts(anchorEl) {
     s.style.animationDelay = (Math.random() * 0.18) + "s";
     document.body.appendChild(s);
     setTimeout(() => s.remove(), 1700);
+  }
+  for (let i = 0; i < 3; i++) {
+    const b = document.createElement("span");
+    b.className = "bug-float";
+    b.textContent = "🦋";
+    b.style.left = (r.left + r.width / 2 + (Math.random() * 72 - 36)) + "px";
+    b.style.top = (r.top - 8) + "px";
+    b.style.fontSize = (19 + Math.random() * 11) + "px";
+    b.style.setProperty("--drift", (Math.random() * 70 - 35) + "px");
+    b.style.animationDelay = (0.12 + Math.random() * 0.3) + "s";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 2400);
   }
 }
 
