@@ -146,12 +146,27 @@
       <h2 class="font-display text-2xl font-semibold" style="color:var(--sogan)">Galeri Prewed</h2>
       <p class="text-sm text-stone-500 mt-1">Perjalanan kami menuju hari bahagia 🤍</p>
     </div>
+    <div id="spotlight" class="grid grid-cols-2 gap-3 mt-6"></div>
     <div id="prewedGrid" class="grid grid-cols-2 gap-2.5 mt-5"></div>
     <p id="prewedEmpty" class="hidden text-center text-stone-400 text-sm py-10">Foto prewed belum ditambahkan</p>
-    <div class="text-center mt-6">
+    <div class="text-center mt-6 flex items-center justify-center gap-5">
       <button id="btnPwAdd" class="text-xs font-semibold text-stone-400">＋ Tambah Foto (khusus pengantin)</button>
+      <button id="btnPwDelMode" class="text-xs font-semibold text-stone-400">🗑 Hapus Foto</button>
     </div>
     <div id="pwPanel" class="hidden card rounded-3xl p-5 mt-4 shadow-sm">
+      <label class="block text-sm font-semibold">Foto berdampingan di atas album</label>
+      <div class="grid grid-cols-2 gap-2 mt-2">
+        <label class="block border border-dashed rounded-xl px-3 py-3.5 text-center cursor-pointer" style="border-color:#D8C9A8">
+          <span class="text-xs font-semibold">📷 Foto Ahmad (kiri)</span>
+          <input id="pwSpotPria" type="file" accept="image/*" class="hidden">
+        </label>
+        <label class="block border border-dashed rounded-xl px-3 py-3.5 text-center cursor-pointer" style="border-color:#D8C9A8">
+          <span class="text-xs font-semibold">📷 Foto Ayu (kanan)</span>
+          <input id="pwSpotWanita" type="file" accept="image/*" class="hidden">
+        </label>
+      </div>
+      <p id="pwSpotStatus" class="text-xs text-center text-stone-400 mt-2"></p>
+      <hr class="my-4" style="border-color:#EDE6DA">
       <label class="block text-sm font-semibold">Pilih foto (bisa banyak sekaligus)</label>
       <input id="pwFiles" type="file" accept="image/*" multiple class="mt-2 w-full text-sm">
       <label class="block mt-4 text-sm font-semibold">Caption <span class="font-normal text-stone-400">(opsional, sama buat semua foto)</span></label>
@@ -193,6 +208,21 @@
     <div class="flex gap-2 mt-5">
       <button id="delCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
       <button id="delConfirm" class="flex-1 py-3 rounded-full text-white text-sm font-semibold" style="background:#C0392B">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal hapus foto prewed -->
+<div id="pwdModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-5" style="background:rgba(40,32,18,.45)">
+  <div class="card rounded-3xl p-6 w-full max-w-sm shadow-xl">
+    <h3 class="font-display text-xl font-semibold">Hapus foto prewed ini?</h3>
+    <p class="text-sm text-stone-500 mt-1.5">Foto akan hilang dari Galeri Prewed. Nggak bisa dibatalkan.</p>
+    <label class="block mt-4 text-sm font-semibold">Kode pengantin</label>
+    <input id="pwdCode" type="password" placeholder="Masukkan kode kamu" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+    <p id="pwdError" class="hidden text-sm text-red-600 mt-2"></p>
+    <div class="flex gap-2 mt-5">
+      <button id="pwdCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
+      <button id="pwdConfirm" class="flex-1 py-3 rounded-full text-white text-sm font-semibold" style="background:#C0392B">Ya, Hapus</button>
     </div>
   </div>
 </div>
@@ -389,19 +419,90 @@ async function loadPrewed() {
   const { data, error } = await sb.from("prewed_photos").select("*").order("sort", { ascending: true }).order("created_at", { ascending: true });
   if (error) { console.error(error); return; }
   prewedLoaded = true;
-  prewedList = (data || []).map((r) => ({ id: "prewed-" + r.id, path: r.path, caption: r.caption || "", uploader_name: CONFIG.COUPLE_NAMES, kind: "image", likes: 0, prewed: true }));
-  $("prewedEmpty").classList.toggle("hidden", prewedList.length > 0);
-  $("prewedGrid").innerHTML = prewedList.map((p, i) => `
+  prewedList = (data || []).map((r) => ({ id: "prewed-" + r.id, rid: r.id, sort: r.sort, path: r.path, caption: r.caption || "", uploader_name: CONFIG.COUPLE_NAMES, kind: "image", likes: 0, prewed: true }));
+  renderSpotlight();
+  const gridItems = prewedList.filter((x) => x.sort >= 0);
+  $("prewedEmpty").classList.toggle("hidden", gridItems.length > 0);
+  $("prewedGrid").innerHTML = gridItems.map((p, i) => `
     <button class="photo-tile relative rounded-2xl overflow-hidden aspect-square bg-stone-200 fade-in" data-pw="${i}">
       <img src="${pubUrl(p.path)}" class="w-full h-full object-cover" loading="lazy" alt="">
+      ${pwDelMode ? `<span data-delpw="${p.rid}" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-500 text-white text-[13px] leading-none flex items-center justify-center shadow">🗑</span>` : ""}
     </button>`).join("");
-  $("prewedGrid").querySelectorAll("[data-pw]").forEach((el) => el.addEventListener("click", () => {
-    lbList = prewedList; lbIdx = Number(el.dataset.pw);
+  $("prewedGrid").querySelectorAll("[data-pw]").forEach((el) => el.addEventListener("click", (e) => {
+    const del = e.target.closest("[data-delpw]");
+    if (del) { openPwDel(del.dataset.delpw); return; }
+    lbList = gridItems; lbIdx = Number(el.dataset.pw);
     $("lightbox").classList.remove("hidden");
     document.body.style.overflow = "hidden";
     renderLb();
   }));
 }
+
+/* ---------- Spotlight berdampingan + Hapus Prewed ---------- */
+let pwDelMode = false;
+function spotlightCard(p, label, name) {
+  const inner = p
+    ? `<img src="${pubUrl(p.path)}" class="w-full aspect-[3/4] object-cover rounded-lg" alt="">`
+    : `<div class="w-full aspect-[3/4] rounded-lg flex flex-col items-center justify-center" style="background:#F6EFE0"><span class="font-display text-5xl" style="color:#C9AE72">${name.charAt(0)}</span><span class="text-[10px] text-stone-400 mt-2 px-3 text-center">Foto belum diatur</span></div>`;
+  return `<div class="rounded-2xl p-2 pb-3 shadow-sm" style="background:#FFFDF8; border:1px solid #D8C9A8; outline:1px solid #EFE3CB; outline-offset:3px">
+    ${inner}
+    <p class="text-center text-[9px] tracking-[.25em] font-semibold mt-2.5" style="color:var(--gold)">${label}</p>
+    <p class="text-center font-display text-lg leading-tight" style="color:var(--sogan)">${name}</p>
+  </div>`;
+}
+function renderSpotlight() {
+  const pria = prewedList.find((x) => x.sort === -100);
+  const wanita = prewedList.find((x) => x.sort === -99);
+  $("spotlight").innerHTML = spotlightCard(pria, "MEMPELAI PRIA", "Ahmad") + spotlightCard(wanita, "MEMPELAI WANITA", "Ayu");
+}
+$("btnPwDelMode").addEventListener("click", () => {
+  pwDelMode = !pwDelMode;
+  $("btnPwDelMode").textContent = pwDelMode ? "✓ Selesai Menghapus" : "🗑 Hapus Foto";
+  prewedLoaded = false; loadPrewed();
+});
+let pendingPwDelId = null;
+function openPwDel(rid) {
+  pendingPwDelId = rid;
+  $("pwdError").classList.add("hidden");
+  $("pwdCode").value = delCodeMem || "";
+  $("pwdModal").classList.remove("hidden");
+}
+$("pwdCancel").addEventListener("click", () => $("pwdModal").classList.add("hidden"));
+$("pwdConfirm").addEventListener("click", async () => {
+  const err = $("pwdError");
+  const code = $("pwdCode").value.trim();
+  if (!code) { err.textContent = "Kode belum diisi."; err.classList.remove("hidden"); return; }
+  const btn = $("pwdConfirm"); btn.disabled = true; btn.textContent = "Menghapus…";
+  const { data, error } = await sb.rpc("delete_prewed_photo", { p_id: pendingPwDelId, p_secret: code });
+  btn.disabled = false; btn.textContent = "Ya, Hapus";
+  if (error) { err.textContent = "Fitur hapus belum aktif atau lagi gangguan. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
+  if (data !== true) {
+    localStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    err.textContent = "Kode pengantin salah. Coba lagi."; err.classList.remove("hidden");
+    return;
+  }
+  delCodeMem = code; localStorage.setItem("galeriDelCode", code);
+  $("pwdModal").classList.add("hidden");
+  prewedLoaded = false; await loadPrewed();
+});
+async function uploadSpotlight(input, slot) {
+  const f = input.files && input.files[0]; if (!f) return;
+  $("pwSpotStatus").textContent = "Mengirim foto…";
+  try {
+    const blob = await compressImage(f);
+    const path = `prewed/spot-${slot}-${Date.now()}.jpg`;
+    const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+    if (up.error) throw up.error;
+    const { data, error } = await sb.rpc("set_spotlight", { p_path: path, p_slot: slot, p_secret: delCodeMem });
+    if (error) throw error;
+    if (data !== true) { $("pwSpotStatus").innerHTML = '<span class="text-red-600">Kode salah — foto gagal dipasang. Buka panelnya lagi buat verifikasi kode.</span>'; return; }
+    $("pwSpotStatus").innerHTML = '<span class="text-emerald-700 font-semibold">Foto terpasang 🤍</span>';
+    prewedLoaded = false; await loadPrewed();
+  } catch (e) { console.error(e); $("pwSpotStatus").textContent = "Gagal mengirim — coba lagi."; }
+  input.value = "";
+}
+$("pwSpotPria").addEventListener("change", (e) => uploadSpotlight(e.target, "pria"));
+$("pwSpotWanita").addEventListener("change", (e) => uploadSpotlight(e.target, "wanita"));
 
 /* ---------- Tambah Foto Prewed (berkode pengantin) ---------- */
 let pwSetupMode = false;
@@ -414,7 +515,7 @@ $("btnPwAdd").addEventListener("click", async () => {
   $("pwTitle").textContent = pwSetupMode ? "Buat Kode Pengantin Kamu" : "Kode Pengantin";
   $("pwText").textContent = pwSetupMode
     ? "Kode ini dipakai buat nambah foto prewed — dan kode yang sama juga berlaku buat menghapus foto & ucapan."
-    : "Masukkan kode kamu buat membuka panel upload prewed.";
+    : "Masukkan kode kamu — cukup sekali, HP ini bakal mengingatnya.";
   $("pwCode2").classList.toggle("hidden", !pwSetupMode);
   $("pwConfirm").textContent = pwSetupMode ? "Simpan Kode" : "Lanjut";
   $("pwCode").value = ""; $("pwCode2").value = "";
@@ -431,11 +532,11 @@ $("pwConfirm").addEventListener("click", async () => {
     const { data, error } = await sb.rpc("set_delete_code", { p_secret: c1 });
     b.disabled = false; b.textContent = "Simpan Kode";
     if (error || data !== true) { err.textContent = "Kode gagal disimpan — mungkin sudah pernah diatur. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
-    delCodeMem = c1; sessionStorage.setItem("galeriDelCode", c1);
+    delCodeMem = c1; localStorage.setItem("galeriDelCode", c1);
   } else {
     const code = $("pwCode").value.trim();
     if (!code) { err.textContent = "Kode belum diisi."; err.classList.remove("hidden"); return; }
-    delCodeMem = code; sessionStorage.setItem("galeriDelCode", code);
+    delCodeMem = code; localStorage.setItem("galeriDelCode", code);
   }
   $("pwModal").classList.add("hidden");
   $("pwPanel").classList.remove("hidden");
@@ -461,7 +562,7 @@ $("btnPwUpload").addEventListener("click", async () => {
   }
   btn.disabled = false;
   if (codeWrong && !ok) {
-    sessionStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    localStorage.removeItem("galeriDelCode"); delCodeMem = "";
     $("pwStatus").innerHTML = '<span class="text-red-600">Kode pengantin salah — panel dikunci lagi. Tap "Tambah Foto" dan coba lagi.</span>';
     $("pwPanel").classList.add("hidden"); $("btnPwAdd").classList.remove("hidden");
     return;
@@ -596,7 +697,7 @@ $("btnZip").addEventListener("click", async () => {
 });
 
 /* ---------- Hapus foto (khusus pengantin, pakai kode rahasia) ---------- */
-let delCodeMem = sessionStorage.getItem("galeriDelCode") || "";
+let delCodeMem = localStorage.getItem("galeriDelCode") || "";
 let delSetupMode = false;
 $("btnDeleteSel").addEventListener("click", async () => {
   if (!selectedIds.size) { $("zipCount").textContent = "Pilih dulu fotonya"; return; }
@@ -625,7 +726,7 @@ $("delConfirm").addEventListener("click", async () => {
     const { data, error } = await sb.rpc("set_delete_code", { p_secret: c1 });
     b.disabled = false; b.textContent = "Simpan Kode";
     if (error || data !== true) { err.textContent = "Kode gagal disimpan — mungkin sudah pernah diatur. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
-    delCodeMem = c1; sessionStorage.setItem("galeriDelCode", c1);
+    delCodeMem = c1; localStorage.setItem("galeriDelCode", c1);
     $("delModal").classList.add("hidden");
     $("zipCount").textContent = "Kode tersimpan 🤍 Tekan 🗑 Hapus lagi buat menghapus";
     return;
@@ -642,7 +743,7 @@ $("delConfirm").addEventListener("click", async () => {
   }
   btn.disabled = false; btn.textContent = "Ya, Hapus";
   if (wrongCode) {
-    sessionStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    localStorage.removeItem("galeriDelCode"); delCodeMem = "";
     err.textContent = "Kode hapus salah. Coba lagi."; err.classList.remove("hidden");
     if (okCount) await loadPhotos();
     return;
@@ -652,7 +753,7 @@ $("delConfirm").addEventListener("click", async () => {
     err.classList.remove("hidden");
     return;
   }
-  delCodeMem = code; sessionStorage.setItem("galeriDelCode", code);
+  delCodeMem = code; localStorage.setItem("galeriDelCode", code);
   $("delModal").classList.add("hidden");
   setSelectMode(false);
   await loadPhotos();
@@ -817,7 +918,7 @@ $("wDelConfirm").addEventListener("click", async () => {
     const { data, error } = await sb.rpc("set_delete_code", { p_secret: c1 });
     b.disabled = false; b.textContent = "Simpan Kode";
     if (error || data !== true) { err.textContent = "Kode gagal disimpan — mungkin sudah pernah diatur. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
-    delCodeMem = c1; sessionStorage.setItem("galeriDelCode", c1);
+    delCodeMem = c1; localStorage.setItem("galeriDelCode", c1);
     $("wDelModal").classList.add("hidden");
     $("wishStatus").innerHTML = '<span class="text-emerald-700 font-semibold">Kode tersimpan 🤍 Tap 🗑 di ucapannya sekali lagi buat menghapus</span>';
     return;
@@ -829,11 +930,11 @@ $("wDelConfirm").addEventListener("click", async () => {
   btn.disabled = false; btn.textContent = "Ya, Hapus";
   if (error) { err.textContent = "Fitur hapus belum aktif atau lagi gangguan. Kabarin Muse ya."; err.classList.remove("hidden"); return; }
   if (data !== true) {
-    sessionStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    localStorage.removeItem("galeriDelCode"); delCodeMem = "";
     err.textContent = "Kode hapus salah. Coba lagi."; err.classList.remove("hidden");
     return;
   }
-  delCodeMem = code; sessionStorage.setItem("galeriDelCode", code);
+  delCodeMem = code; localStorage.setItem("galeriDelCode", code);
   $("wDelModal").classList.add("hidden");
   await loadWishes();
 });
