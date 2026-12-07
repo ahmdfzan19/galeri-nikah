@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kartu QR Meja — Ahmad Faojan &amp; Tri Arma Rahayu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#A98548; --gold-dark:#8A6D3B; --sogan:#33241A; --ink:#2E2A26; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Plus Jakarta Sans', system-ui, sans-serif; background:#E9E2D2; color:var(--ink); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 12px; }
+  .card {
+    background:#FFFDF8; width:148mm; max-width:94vw; padding:12mm 10mm 10mm;
+    border:1.5px solid #D8C9A8; outline:1px solid #EFE3CB; outline-offset:4px; border-radius:6px;
+    text-align:center; box-shadow:0 10px 40px rgba(51,36,26,.18);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23A98548' stroke-opacity='.07' stroke-width='1.2'%3E%3Cellipse cx='36' cy='19' rx='10' ry='17'/%3E%3Cellipse cx='36' cy='53' rx='10' ry='17'/%3E%3Cellipse cx='19' cy='36' rx='17' ry='10'/%3E%3Cellipse cx='53' cy='36' rx='17' ry='10'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .eyebrow { letter-spacing:.35em; font-size:10px; font-weight:700; color:var(--gold); }
+  h1 { font-family:'Playfair Display', Georgia, serif; font-weight:600; color:var(--sogan); font-size:27px; line-height:1.25; margin-top:6px; }
+  .date { display:inline-block; margin-top:8px; padding:4px 14px; border:1px solid #D8C9A8; border-radius:999px; font-size:12px; font-weight:600; color:#6B5B3E; background:#fff; }
+  .orn { display:flex; align-items:center; gap:10px; max-width:200px; margin:12px auto 0; }
+  .orn::before, .orn::after { content:''; height:1px; flex:1; background:linear-gradient(90deg, transparent, #D8C9A8, transparent); }
+  .lead { margin-top:12px; font-size:13.5px; line-height:1.55; color:#57504A; }
+  .qrwrap { margin:14px auto 4px; width:52mm; height:52mm; padding:3mm; background:#fff; border:1px solid #E7DCC4; border-radius:8px; }
+  .qrwrap img { width:100%; height:100%; display:block; }
+  .scan { font-family:'Playfair Display', Georgia, serif; font-size:17px; font-weight:600; color:var(--sogan); margin-top:8px; }
+  .steps { margin-top:10px; font-size:12px; color:#6B5B3E; line-height:1.7; }
+  .steps b { color:var(--sogan); }
+  .foot { margin-top:14px; font-family:'Playfair Display', Georgia, serif; font-size:14px; color:var(--gold-dark); }
+  .url { margin-top:4px; font-size:10.5px; color:#A79B85; letter-spacing:.04em; }
+  .print-btn { margin-top:22px; padding:11px 26px; border:none; border-radius:999px; background:var(--sogan); color:#F3E7CE; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+  .hint { margin-top:10px; font-size:11px; color:#8A8175; text-align:center; max-width:420px; line-height:1.6; }
+  @page { size:A5 portrait; margin:8mm; }
+  @media print {
+    body { background:#fff; padding:0; display:block; }
+    .card { box-shadow:none; margin:0 auto; }
+    .print-btn, .hint { display:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <p class="eyebrow">THE WEDDING OF</p>
+    <h1>Ahmad Faojan<br>&amp;<br>Tri Arma Rahayu</h1>
+    <span class="date">Sabtu, 9 Januari 2027</span>
+    <div class="orn">
+      <svg width="18" height="18" viewBox="0 0 72 72" fill="none" stroke="#A98548" stroke-width="3"><ellipse cx="36" cy="18" rx="11" ry="18"/><ellipse cx="36" cy="54" rx="11" ry="18"/><ellipse cx="18" cy="36" rx="18" ry="11"/><ellipse cx="54" cy="36" rx="18" ry="11"/><circle cx="36" cy="36" r="3.5" fill="#A98548" stroke="none"/></svg>
+    </div>
+    <p class="lead">Sugeng rawuh 🤍<br>Abadikan momen candid kamu di acara kami dan bagikan di galeri foto bersama — biar kami bisa melihat hari bahagia ini dari mata kalian.</p>
+    <div class="qrwrap"><img src="qr-galeri.png" alt="QR Galeri Foto"></div>
+    <p class="scan">Scan Buat Upload Foto Kamu 📸</p>
+    <p class="steps"><b>1.</b> Arahkan kamera HP ke QR &nbsp;·&nbsp; <b>2.</b> Tulis nama kamu<br><b>3.</b> Upload foto terbaikmu — langsung tampil di galeri!</p>
+    <p class="foot">Matur nuwun sampun kersa rawuh 🤍</p>
+    <p class="url">ahmdfzan19.github.io/galeri-nikah</p>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
+  <p class="hint">Ukuran kartu A5 (148 × 210 mm) — pas buat dudukan akrilik atau tent card di meja tamu. Cetak beberapa lembar buat pintu masuk &amp; meja-meja tamu.</p>
+</body>
+</html>
