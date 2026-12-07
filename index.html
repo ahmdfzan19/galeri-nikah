@@ -10,15 +10,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --ivory:#FAF7F1; --gold:#A98548; --gold-dark:#8A6D3B; --ink:#2E2A26; }
+  :root { --ivory:#FAF7F1; --gold:#A98548; --gold-dark:#8A6D3B; --ink:#2E2A26; --sogan:#33241A; --sogan-deep:#221709; --krem:#F3E7CE; }
   html { background: var(--ivory); }
   body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink); }
   .font-display { font-family: 'Playfair Display', Georgia, serif; }
   .gold { color: var(--gold); }
-  .btn-gold { background: var(--gold); color: #fff; transition: .15s; }
-  .btn-gold:hover { background: var(--gold-dark); }
+  .btn-gold { background: var(--sogan); color: var(--krem); transition: .15s; }
+  .btn-gold:hover { background: var(--sogan-deep); }
+  body::before { content:''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23A98548' stroke-opacity='.09' stroke-width='1.2'%3E%3Cellipse cx='36' cy='19' rx='10' ry='17'/%3E%3Cellipse cx='36' cy='53' rx='10' ry='17'/%3E%3Cellipse cx='19' cy='36' rx='17' ry='10'/%3E%3Cellipse cx='53' cy='36' rx='17' ry='10'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3C/g%3E%3C/svg%3E"); background-size: 76px 76px; }
+  .photo-tile { box-shadow: 0 0 0 1px #E7DCC4, 0 2px 8px rgba(51,36,26,.07); }
+  #slideshow { box-shadow: inset 0 0 0 3px rgba(169,133,72,.55); }
   .btn-gold:disabled { opacity: .5; }
-  .card { background: #fff; border: 1px solid #EDE6DA; }
+  .card { background: #FFFDF8; border: 1px solid #E7DCC4; box-shadow: 0 1px 3px rgba(51,36,26,.05); }
   .divider-orn { display:flex; align-items:center; gap:.75rem; }
   .divider-orn::before, .divider-orn::after { content:''; height:1px; flex:1; background: linear-gradient(90deg, transparent, #D8C9A8, transparent); }
   .photo-tile img, .photo-tile video { transition: transform .35s ease; }
@@ -41,15 +44,16 @@
 
 <!-- ===== HEADER ===== -->
 <header class="text-center pt-10 pb-6 px-4">
-  <p class="tracking-[.35em] text-[11px] font-semibold gold mb-2">PERNIKAHAN</p>
-  <h1 class="font-display text-4xl md:text-5xl font-semibold" id="coupleNames">Ahmad &amp; Ayu</h1>
-  <p class="mt-2 text-sm text-stone-500" id="weddingDateText"></p>
-  <div class="divider-orn max-w-xs mx-auto mt-5"><span class="gold text-lg">❦</span></div>
+  <svg class="mx-auto mb-3" width="44" height="58" viewBox="0 0 64 84" fill="none" stroke="#A98548" stroke-width="2" stroke-linejoin="round"><path d="M32 4 C41 17 54 26 54 44 C54 62 45 73 32 80 C19 73 10 62 10 44 C10 26 23 17 32 4 Z"/><path d="M32 22 C37 30 45 35 45 46 C45 57 39 64 32 68 C25 64 19 57 19 46 C19 35 27 30 32 22 Z"/><path d="M32 36 C35 40 36 43 32 50 C28 43 29 40 32 36 Z"/><circle cx="32" cy="58" r="1.8" fill="#A98548" stroke="none"/></svg>
+  <p class="tracking-[.35em] text-[11px] font-semibold gold mb-2">SUGENG RAWUH</p>
+  <h1 class="font-display text-4xl md:text-5xl font-semibold" style="color:var(--sogan)" id="coupleNames">Ahmad &amp; Ayu</h1>
+  <p class="mt-3"><span id="weddingDateText" class="inline-block px-4 py-1.5 rounded-full border text-[13px] font-semibold tracking-wide" style="border-color:#D8C9A8; color:#6B5B3E; background:#FFFDF8"></span></p>
+  <div class="divider-orn max-w-xs mx-auto mt-5"><svg width="20" height="20" viewBox="0 0 72 72" fill="none" stroke="#A98548" stroke-width="3"><ellipse cx="36" cy="18" rx="11" ry="18"/><ellipse cx="36" cy="54" rx="11" ry="18"/><ellipse cx="18" cy="36" rx="18" ry="11"/><ellipse cx="54" cy="36" rx="18" ry="11"/><circle cx="36" cy="36" r="3.5" fill="#A98548" stroke="none"/></svg></div>
   <p class="mt-4 text-sm text-stone-600 max-w-md mx-auto">Abadikan momen candid kamu di acara kami, lalu bagikan di sini — biar kami bisa melihat hari bahagia ini dari mata kalian.</p>
 </header>
 
 <!-- ===== NAV ===== -->
-<nav class="sticky top-0 z-30 backdrop-blur-md" style="background:rgba(250,247,241,.88)">
+<nav class="sticky top-0 z-30 backdrop-blur-md" style="background:rgba(250,247,241,.9); border-bottom:1px solid #E7DCC4">
   <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-center gap-2">
     <button data-tab="galeri" class="tabbtn btn-gold px-4 py-2 rounded-full text-sm font-semibold">Galeri</button>
     <button data-tab="upload" class="tabbtn px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">Upload Foto</button>
@@ -65,7 +69,7 @@
     <p id="galleryCount" class="text-center text-xs text-stone-400 mt-6"></p>
     <div id="selectBar" class="hidden text-center mt-3 mb-4">
       <div class="flex flex-wrap justify-center gap-2">
-        <button id="btnSelectMode" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow" style="background:#A98548">☑️ Pilih Foto buat Diunduh</button>
+        <button id="btnSelectMode" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow" style="background:var(--sogan); color:var(--krem)">☑️ Pilih Foto buat Diunduh</button>
         <button id="btnCollageEntry" class="px-4 py-2 rounded-full text-xs font-semibold bg-white shadow border" style="color:#A98548; border-color:#D8C9A8">🎞 Buat Kolase Photobooth</button>
       </div>
       <p id="collageHint" class="hidden text-xs text-stone-400 mt-2">Pilih 2–4 foto, lalu tekan tombol 🎞 Kolase di bilah bawah ya 🤍</p>
@@ -134,7 +138,8 @@
 </main>
 
 <footer class="text-center pb-10 text-xs text-stone-400 px-4">
-  <p>Terima kasih sudah berbagi momen 🤍</p>
+  <p class="font-display text-[15px]" style="color:var(--gold-dark)">Matur nuwun sampun kersa rawuh 🤍</p>
+  <p class="mt-1">Terima kasih sudah berbagi momen</p>
   <p class="mt-1" id="footNames">Ahmad &amp; Ayu</p>
 </footer>
 
@@ -143,7 +148,7 @@
   <div class="max-w-xl mx-auto card rounded-2xl shadow-lg px-4 py-3 flex flex-wrap items-center gap-2">
     <span id="zipCount" class="text-sm font-semibold flex-1">0 dipilih</span>
     <button id="btnSelectAll" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">Pilih Semua</button>
-    <button id="btnZip" class="text-xs font-semibold px-3 py-2 rounded-full text-white disabled:opacity-40" style="background:#A98548">⬇ ZIP</button>
+    <button id="btnZip" class="text-xs font-semibold px-3 py-2 rounded-full text-white disabled:opacity-40" style="background:var(--sogan); color:var(--krem)">⬇ ZIP</button>
     <button id="btnDeleteSel" class="text-xs font-semibold px-3 py-2 rounded-full bg-red-50 text-red-600">🗑 Hapus</button>
     <button id="btnCollage" class="text-xs font-semibold px-3 py-2 rounded-full bg-amber-50" style="color:#A98548">🎞 Kolase</button>
     <button id="btnSelectDone" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">✕ Selesai</button>
@@ -572,16 +577,21 @@ $("btnCollage").addEventListener("click", async () => {
       cx.restore();
       y += W + GAP;
     }
+    cx.save();
+    cx.translate(cv.width / 2, y + 36);
+    cx.strokeStyle = "#A98548"; cx.lineWidth = 3;
+    for (let k = 0; k < 4; k++) { cx.save(); cx.rotate(k * Math.PI / 2); cx.beginPath(); cx.ellipse(0, -15, 11, 19, 0, 0, Math.PI * 2); cx.stroke(); cx.restore(); }
+    cx.beginPath(); cx.arc(0, 0, 4, 0, Math.PI * 2); cx.fillStyle = "#A98548"; cx.fill(); cx.restore();
     cx.textAlign = "center";
     cx.fillStyle = "#2E2A26";
     cx.font = "600 64px 'Playfair Display', serif";
-    cx.fillText(CONFIG.COUPLE_NAMES, cv.width / 2, y + 78);
+    cx.fillText(CONFIG.COUPLE_NAMES, cv.width / 2, y + 100);
     cx.fillStyle = "#A98548";
     cx.font = "500 34px 'Plus Jakarta Sans', sans-serif";
-    cx.fillText("🤍 " + (CONFIG.WEDDING_DATE_TEXT || "") + " 🤍", cv.width / 2, y + 138);
+    cx.fillText("🤍 " + (CONFIG.WEDDING_DATE_TEXT || "") + " 🤍", cv.width / 2, y + 156);
     cx.fillStyle = "#B8AC97";
     cx.font = "400 26px 'Plus Jakarta Sans', sans-serif";
-    cx.fillText("terima kasih sudah berbagi momen", cv.width / 2, y + 188);
+    cx.fillText("matur nuwun — terima kasih sudah berbagi momen", cv.width / 2, y + 202);
     const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = "kolase-photobooth.jpg";
@@ -610,7 +620,7 @@ async function loadWishes() {
 function renderWishes() {
   $("wishEmpty").classList.toggle("hidden", wishes.length > 0);
   $("wishWall").innerHTML = wishes.map((w) => `
-    <div class="card rounded-3xl p-5 shadow-sm fade-in relative">
+    <div class="card rounded-3xl p-5 shadow-sm fade-in relative" style="border-left:3px solid #D8C9A8">
       ${wishDelMode ? `<button data-delwish="${w.id}" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-red-50 text-red-500 text-[13px] leading-none">🗑</button>` : ""}
       <p class="text-[15px] leading-relaxed text-stone-700 ${wishDelMode ? "pr-8" : ""}">“${esc(w.message)}”</p>
       <p class="mt-3 text-xs font-semibold" style="color:var(--gold)">— ${esc(w.name)}</p>
