@@ -6,8 +6,6 @@
 <title>Galeri Foto — Ahmad &amp; Ayu</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +49,6 @@
     <button data-tab="galeri" class="tabbtn btn-gold px-4 py-2 rounded-full text-sm font-semibold">Galeri</button>
     <button data-tab="upload" class="tabbtn px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">Upload Foto</button>
     <button id="btnSlideshow" class="px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">▶ Slideshow</button>
-    <button data-tab="admin" class="tabbtn px-3 py-2 rounded-full text-sm font-semibold text-stone-400">Pengantin</button>
   </div>
 </nav>
 
@@ -72,7 +69,7 @@
   <section id="tab-upload" class="hidden">
     <div class="card rounded-3xl p-6 mt-6 shadow-sm">
       <h2 class="font-display text-2xl font-semibold text-center">Bagikan Momen Kamu</h2>
-      <p class="text-sm text-stone-500 text-center mt-1">Foto yang kamu upload akan tampil di galeri setelah disetujui pengantin.</p>
+      <p class="text-sm text-stone-500 text-center mt-1">Foto yang kamu upload langsung tampil di galeri untuk semua tamu.</p>
 
       <label class="block mt-6 text-sm font-semibold">Nama kamu</label>
       <input id="upName" type="text" maxlength="40" placeholder="cth: Budi (Meja 12)" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
@@ -102,46 +99,6 @@
 
   </section>
 
-  <!-- ===== TAB ADMIN / PENGANTIN ===== -->
-  <section id="tab-admin" class="hidden">
-    <!-- login -->
-    <div id="adminLogin" class="card rounded-3xl p-6 mt-6 shadow-sm max-w-md mx-auto">
-      <h2 class="font-display text-2xl font-semibold text-center">Khusus Pengantin</h2>
-      <p class="text-sm text-stone-500 text-center mt-1">Masuk untuk menyetujui foto, mengunduh semua foto, dan mencetak kartu QR.</p>
-      <label class="block mt-5 text-sm font-semibold">Email</label>
-      <input id="adEmail" type="email" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm" placeholder="email pengantin">
-      <label class="block mt-4 text-sm font-semibold">Password</label>
-      <input id="adPass" type="password" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm" placeholder="••••••••">
-      <button id="btnLogin" class="btn-gold w-full mt-5 py-3 rounded-xl font-semibold text-sm">Masuk</button>
-      <p id="loginMsg" class="text-sm text-center mt-3 text-red-600"></p>
-    </div>
-
-    <!-- panel -->
-    <div id="adminPanel" class="hidden mt-6">
-      <div class="flex items-center justify-between">
-        <h2 class="font-display text-2xl font-semibold">Antrean Persetujuan</h2>
-        <button id="btnLogout" class="text-sm text-stone-400 underline">Keluar</button>
-      </div>
-      <p id="queueInfo" class="text-sm text-stone-500 mt-1"></p>
-      <div id="queue" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4"></div>
-
-      <h2 class="font-display text-2xl font-semibold mt-10">Semua Foto</h2>
-      <div class="flex flex-wrap gap-2 mt-3">
-        <button id="btnZip" class="btn-gold px-4 py-2.5 rounded-xl text-sm font-semibold">⬇ Download Semua (ZIP)</button>
-        <button id="btnShowQR" class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-stone-300 bg-white">🖨 Kartu QR Meja</button>
-      </div>
-      <p id="zipStatus" class="text-sm mt-2 text-stone-500"></p>
-      <div id="allPhotos" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mt-4"></div>
-
-      <div id="qrCard" class="hidden card rounded-3xl p-8 mt-8 text-center max-w-sm mx-auto">
-        <p class="tracking-[.3em] text-[10px] font-semibold gold">SCAN UNTUK BERBAGI FOTO</p>
-        <h3 class="font-display text-2xl font-semibold mt-2" id="qrNames">Ahmad &amp; Ayu</h3>
-        <div id="qrcode" class="flex justify-center my-5"></div>
-        <p class="text-sm text-stone-500">Upload foto candid kamu &amp; lihat galeri acara di sini</p>
-        <button onclick="window.print()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-semibold mt-5">Cetak Kartu Ini</button>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="text-center pb-10 text-xs text-stone-400 px-4">
@@ -189,7 +146,7 @@ const CONFIG = {
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh5YWdqenN2b3JrY2d0bmtiemhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjA0NjUsImV4cCI6MjExMjE5NjQ2NX0.SfONiGTS4bj10jA8Js7b2q0Er4NgbYmQs06hoXj31-Y",
   COUPLE_NAMES: "Ahmad & Ayu",
   WEDDING_DATE_TEXT: "",            // cth: "Sabtu, 3 Januari 2027 · Kendal"
-  MODERATION: true,                 // true = foto tampil setelah disetujui pengantin
+  MODERATION: false,                // false = foto langsung tampil, tanpa persetujuan
   UPLOAD_CLOSES_AT: ""              // cth "2027-01-14T23:59:59+07:00" — kosong = selalu terbuka
 };
 
@@ -200,7 +157,6 @@ const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 const BUCKET = "photos";
 
 let photos = [];        // foto yang sudah disetujui
-let queueList = [];     // antrean moderasi (admin)
 let lbList = [], lbIdx = 0;
 let selectedFiles = [];
 let slideTimer = null, slideIdx = 0, slidePhotos = [];
@@ -210,7 +166,6 @@ const pubUrl = (path) => sb.storage.from(BUCKET).getPublicUrl(path).data.publicU
 
 /* ---------- Header & misi ---------- */
 $("coupleNames").textContent = CONFIG.COUPLE_NAMES;
-$("qrNames").textContent = CONFIG.COUPLE_NAMES;
 $("footNames").textContent = CONFIG.COUPLE_NAMES;
 $("slideTitle").textContent = CONFIG.COUPLE_NAMES;
 document.title = "Galeri Foto — " + CONFIG.COUPLE_NAMES;
@@ -220,11 +175,11 @@ $("upName").addEventListener("change", () => localStorage.setItem("galeriNikahNa
 
 /* ---------- Tab ---------- */
 function showTab(name) {
-  ["galeri", "upload", "admin"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
+  ["galeri", "upload"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
   document.querySelectorAll(".tabbtn").forEach((b) => {
     const on = b.dataset.tab === name;
     b.classList.toggle("btn-gold", on);
-    b.classList.toggle("bg-white", !on && b.dataset.tab !== "admin");
+    b.classList.toggle("bg-white", !on);
     b.classList.toggle("border", !on);
     b.classList.toggle("border-stone-300", !on);
   });
@@ -379,78 +334,8 @@ function stopSlideshow() {
 $("btnSlideshow").addEventListener("click", startSlideshow);
 $("btnStopSlide").addEventListener("click", stopSlideshow);
 
-/* ---------- Admin ---------- */
-async function refreshAdmin() {
-  const { data } = await sb.auth.getSession();
-  const logged = !!data.session;
-  $("adminLogin").classList.toggle("hidden", logged);
-  $("adminPanel").classList.toggle("hidden", !logged);
-  if (logged) { loadQueue(); renderAllPhotos(); }
-}
-$("btnLogin").addEventListener("click", async () => {
-  $("loginMsg").textContent = "";
-  const { error } = await sb.auth.signInWithPassword({ email: $("adEmail").value.trim(), password: $("adPass").value });
-  if (error) { $("loginMsg").textContent = "Email / password salah."; return; }
-  refreshAdmin();
-});
-$("btnLogout").addEventListener("click", async () => { await sb.auth.signOut(); refreshAdmin(); });
-async function loadQueue() {
-  const { data } = await sb.from("photos").select("*").eq("approved", false).order("created_at", { ascending: true });
-  queueList = data || [];
-  $("queueInfo").textContent = queueList.length ? queueList.length + " foto menunggu persetujuan" : "Tidak ada antrean — semua foto sudah diproses 🎉";
-  $("queue").innerHTML = queueList.map((p) => `
-    <div class="card rounded-2xl overflow-hidden">
-      ${p.kind === "video" ? `<video src="${pubUrl(p.path)}" class="w-full aspect-square object-cover" muted playsinline preload="metadata"></video>` : `<img src="${pubUrl(p.path)}" class="w-full aspect-square object-cover">`}
-      <div class="p-2.5">
-        <p class="text-xs font-semibold truncate">${esc(p.uploader_name || "Tamu")}</p>
-        <p class="text-[11px] text-stone-400 truncate">${esc(p.caption || "")}</p>
-        <div class="flex gap-1.5 mt-2">
-          <button class="btn-gold flex-1 py-1.5 rounded-lg text-xs font-semibold" onclick="approvePhoto('${p.id}')">Setujui</button>
-          <button class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-600 border border-red-200" onclick="deletePhoto('${p.id}','${p.path}')">Tolak</button>
-        </div>
-      </div>
-    </div>`).join("");
-}
-function renderAllPhotos() {
-  $("allPhotos").innerHTML = photos.map((p) => `
-    <div class="relative group">
-      ${p.kind === "video" ? `<video src="${pubUrl(p.path)}" class="w-full aspect-square object-cover rounded-xl" muted playsinline preload="metadata"></video>` : `<img src="${pubUrl(p.path)}" class="w-full aspect-square object-cover rounded-xl">`}
-      <button class="absolute top-1.5 right-1.5 bg-black/60 text-white text-xs rounded-full w-6 h-6" title="Hapus" onclick="deletePhoto('${p.id}','${p.path}')">✕</button>
-    </div>`).join("");
-}
-window.approvePhoto = async (id) => { await sb.from("photos").update({ approved: true }).eq("id", id); loadQueue(); loadPhotos().then(renderAllPhotos); };
-window.deletePhoto = async (id, path) => {
-  if (!confirm("Hapus foto ini permanen?")) return;
-  await sb.from("photos").delete().eq("id", id);
-  await sb.storage.from(BUCKET).remove([path]);
-  loadQueue(); loadPhotos().then(renderAllPhotos);
-};
-$("btnZip").addEventListener("click", async () => {
-  if (!photos.length) return;
-  const zip = new JSZip();
-  let done = 0;
-  for (const p of photos) {
-    $("zipStatus").textContent = `Menyiapkan ZIP… ${done}/${photos.length}`;
-    try { const r = await fetch(pubUrl(p.path)); zip.file(p.path, await r.blob()); } catch (e) { console.error(e); }
-    done++;
-  }
-  const blob = await zip.generateAsync({ type: "blob" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "galeri-nikah-" + CONFIG.COUPLE_NAMES.replace(/\s+/g, "-").toLowerCase() + ".zip";
-  a.click();
-  $("zipStatus").textContent = "✅ ZIP terunduh (" + photos.length + " foto).";
-});
-let qrMade = false;
-$("btnShowQR").addEventListener("click", () => {
-  $("qrCard").classList.toggle("hidden");
-  if (!qrMade) { new QRCode($("qrcode"), { text: location.href.split("#")[0], width: 200, height: 200, colorDark: "#2E2A26", colorLight: "#ffffff" }); qrMade = true; }
-  $("qrCard").scrollIntoView({ behavior: "smooth" });
-});
-
 /* ---------- Init ---------- */
 loadPhotos();
-refreshAdmin();
 setInterval(() => { if (document.visibilityState === "visible" && $("lightbox").classList.contains("hidden") && $("slideshow").classList.contains("hidden")) loadPhotos(); }, 20000);
 </script>
 </body>
