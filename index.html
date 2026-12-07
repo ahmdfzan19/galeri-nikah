@@ -6,6 +6,7 @@
 <title>Galeri Foto — Ahmad &amp; Ayu</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +57,10 @@
 
   <!-- ===== TAB GALERI ===== -->
   <section id="tab-galeri">
-    <p id="galleryCount" class="text-center text-xs text-stone-400 mt-6 mb-4"></p>
+    <p id="galleryCount" class="text-center text-xs text-stone-400 mt-6"></p>
+    <div id="selectBar" class="hidden text-center mt-3 mb-4">
+      <button id="btnSelectMode" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow" style="background:#A98548">☑️ Pilih Foto buat Diunduh</button>
+    </div>
     <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     <div id="galleryEmpty" class="hidden text-center py-16">
       <p class="text-4xl mb-3">📸</p>
@@ -105,6 +109,16 @@
   <p>Terima kasih sudah berbagi momen 🤍</p>
   <p class="mt-1" id="footNames">Ahmad &amp; Ayu</p>
 </footer>
+
+<!-- Bilah unduh pilihan -->
+<div id="zipBar" class="hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-4">
+  <div class="max-w-xl mx-auto card rounded-2xl shadow-lg px-4 py-3 flex items-center gap-2">
+    <span id="zipCount" class="text-sm font-semibold flex-1">0 dipilih</span>
+    <button id="btnSelectAll" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">Pilih Semua</button>
+    <button id="btnZip" class="text-xs font-semibold px-3 py-2 rounded-full text-white disabled:opacity-40" style="background:#A98548">⬇ ZIP</button>
+    <button id="btnSelectDone" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">✕ Selesai</button>
+  </div>
+</div>
 
 <!-- ===== LIGHTBOX ===== -->
 <div id="lightbox" class="hidden fixed inset-0 z-50 bg-black/92 flex flex-col" style="background:rgba(10,8,6,.94)">
@@ -156,7 +170,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 const BUCKET = "photos";
 
-let photos = [];        // foto yang sudah disetujui
+let photos = [];        // foto tampil di galeri
+let selectMode = false;
+const selectedIds = new Set();
 let lbList = [], lbIdx = 0;
 let selectedFiles = [];
 let slideTimer = null, slideIdx = 0, slidePhotos = [];
@@ -198,14 +214,19 @@ function renderGallery() {
   const list = photos;
   $("galleryCount").textContent = photos.length ? photos.length + " foto dari para tamu 🤍" : "";
   $("galleryEmpty").classList.toggle("hidden", list.length > 0);
-  $("gallery").innerHTML = list.map((p, i) => `
-    <button class="photo-tile relative rounded-2xl overflow-hidden aspect-square bg-stone-200 fade-in" data-i="${i}">
+  $("selectBar").classList.toggle("hidden", list.length === 0);
+  $("gallery").innerHTML = list.map((p, i) => { const sel = selectedIds.has(p.id); return `
+    <button class="photo-tile relative rounded-2xl overflow-hidden aspect-square bg-stone-200 fade-in ${selectMode && sel ? "ring-4 ring-inset" : ""}" data-i="${i}" ${selectMode && sel ? 'style="--tw-ring-color:#A98548"' : ""}>
       ${p.kind === "video"
         ? `<video src="${pubUrl(p.path)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video><span class="absolute inset-0 flex items-center justify-center text-white text-3xl" style="text-shadow:0 1px 8px rgba(0,0,0,.6)">▶</span>`
         : `<img src="${pubUrl(p.path)}" class="w-full h-full object-cover" loading="lazy" alt="">`}
       <span class="absolute bottom-0 inset-x-0 text-left px-2.5 py-1.5 text-[11px] text-white font-medium" style="background:linear-gradient(transparent, rgba(0,0,0,.55))">${esc(p.uploader_name || "Tamu")}</span>
-    </button>`).join("");
-  $("gallery").querySelectorAll(".photo-tile").forEach((el) => el.addEventListener("click", () => openLightbox(Number(el.dataset.i))));
+      ${selectMode ? `<span class="absolute top-2 right-2 w-6 h-6 rounded-full text-[13px] leading-none flex items-center justify-center font-bold" style="background:${sel ? "#A98548" : "rgba(255,255,255,.8)"}; color:${sel ? "#fff" : "transparent"}; border:2px solid #A98548">✓</span>` : ""}
+    </button>`; }).join("");
+  $("gallery").querySelectorAll(".photo-tile").forEach((el) => el.addEventListener("click", () => {
+    const i = Number(el.dataset.i);
+    if (selectMode) toggleSelect(photos[i].id); else openLightbox(i);
+  }));
 }
 
 /* ---------- Lightbox ---------- */
@@ -300,6 +321,51 @@ $("btnUpload").addEventListener("click", async () => {
   selectedFiles = []; $("upPreview").innerHTML = ""; $("upCaption").value = "";
   $("btnUpload").disabled = true;
   loadPhotos();
+});
+
+/* ---------- Mode Pilih & Unduh ZIP ---------- */
+function updateZipBar() {
+  $("zipCount").textContent = selectedIds.size + " dipilih";
+  $("btnZip").disabled = selectedIds.size === 0;
+  $("btnSelectAll").textContent = photos.length && selectedIds.size === photos.length ? "Batalkan Semua" : "Pilih Semua";
+}
+function setSelectMode(on) {
+  selectMode = on;
+  if (!on) selectedIds.clear();
+  $("zipBar").classList.toggle("hidden", !on);
+  $("btnSelectMode").textContent = on ? "☑️ Mode Pilih Aktif — ketuk foto untuk memilih" : "☑️ Pilih Foto buat Diunduh";
+  updateZipBar(); renderGallery();
+}
+function toggleSelect(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
+  updateZipBar(); renderGallery();
+}
+$("btnSelectMode").addEventListener("click", () => setSelectMode(!selectMode));
+$("btnSelectDone").addEventListener("click", () => setSelectMode(false));
+$("btnSelectAll").addEventListener("click", () => {
+  if (photos.length && selectedIds.size === photos.length) selectedIds.clear();
+  else photos.forEach((p) => selectedIds.add(p.id));
+  updateZipBar(); renderGallery();
+});
+$("btnZip").addEventListener("click", async () => {
+  const chosen = photos.filter((p) => selectedIds.has(p.id));
+  if (!chosen.length) return;
+  const btn = $("btnZip"); btn.disabled = true;
+  try {
+    const zip = new JSZip(); let done = 0, fail = 0;
+    for (const p of chosen) {
+      btn.textContent = "Menyiapkan " + (++done) + "/" + chosen.length + "…";
+      try { const r = await fetch(pubUrl(p.path)); if (!r.ok) throw 0; zip.file(p.path.split("/").pop(), await r.blob()); }
+      catch (e) { fail++; }
+    }
+    const blob = await zip.generateAsync({ type: "blob" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "foto-pilihan.zip"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("zipCount").textContent = "ZIP terunduh 🤍" + (fail ? " (" + fail + " gagal)" : "");
+    selectedIds.clear(); updateZipBar(); renderGallery();
+  } catch (e) { $("zipCount").textContent = "Gagal membuat ZIP, coba lagi"; }
+  btn.disabled = selectedIds.size === 0; btn.textContent = "⬇ ZIP";
 });
 
 /* ---------- Slideshow ---------- */
