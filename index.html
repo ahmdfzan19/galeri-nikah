@@ -19,6 +19,10 @@
   .btn-gold:hover { background: var(--sogan-deep); }
   body::before { content:''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23A98548' stroke-opacity='.09' stroke-width='1.2'%3E%3Cellipse cx='36' cy='19' rx='10' ry='17'/%3E%3Cellipse cx='36' cy='53' rx='10' ry='17'/%3E%3Cellipse cx='19' cy='36' rx='17' ry='10'/%3E%3Cellipse cx='53' cy='36' rx='17' ry='10'/%3E%3Ccircle cx='36' cy='36' r='3'/%3E%3C/g%3E%3C/svg%3E"); background-size: 76px 76px; }
   .photo-tile { box-shadow: 0 0 0 1px #E7DCC4, 0 2px 8px rgba(51,36,26,.07); }
+.navbtn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px 9px; font-size:10.5px; font-weight:600; color:#A79B85; }
+.navbtn svg { width:22px; height:22px; }
+.navbtn.on { color: var(--sogan); }
+.navbtn.on svg { color: var(--gold-dark); }
   #slideshow { box-shadow: inset 0 0 0 3px rgba(169,133,72,.55); }
   .btn-gold:disabled { opacity: .5; }
   .card { background: #FFFDF8; border: 1px solid #E7DCC4; box-shadow: 0 1px 3px rgba(51,36,26,.05); }
@@ -53,20 +57,13 @@
 </header>
 
 <!-- ===== NAV ===== -->
-<nav class="sticky top-0 z-30 backdrop-blur-md" style="background:rgba(250,247,241,.9); border-bottom:1px solid #E7DCC4">
-  <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-center gap-2">
-    <button data-tab="galeri" class="tabbtn btn-gold px-4 py-2 rounded-full text-sm font-semibold">Galeri</button>
-    <button data-tab="upload" class="tabbtn px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">Upload Foto</button>
-    <button data-tab="ucapan" class="tabbtn px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">Ucapan</button>
-    <button id="btnSlideshow" class="px-4 py-2 rounded-full text-sm font-semibold border border-stone-300 bg-white">▶ Slideshow</button>
-  </div>
-</nav>
 
 <main class="max-w-3xl mx-auto px-4 pb-24">
 
   <!-- ===== TAB GALERI ===== -->
   <section id="tab-galeri">
     <p id="galleryCount" class="text-center text-xs text-stone-400 mt-6"></p>
+    <div class="text-center mt-2"><button id="btnSlideshow" class="text-xs font-semibold text-stone-400">▶ Putar Slideshow buat TV</button></div>
     <div id="selectBar" class="hidden text-center mt-3 mb-4">
       <div class="flex flex-wrap justify-center gap-2">
         <button id="btnSelectMode" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow" style="background:var(--sogan); color:var(--krem)">☑️ Pilih Foto buat Diunduh</button>
@@ -135,6 +132,16 @@
     <p id="wishEmpty" class="text-center text-stone-400 text-sm py-8 hidden">Belum ada ucapan — jadilah yang pertama menulis doa buat pengantin 🤍</p>
   </section>
 
+  <!-- ===== TAB PREWED ===== -->
+  <section id="tab-prewed" class="hidden">
+    <div class="text-center mt-6">
+      <h2 class="font-display text-2xl font-semibold" style="color:var(--sogan)">Galeri Prewed</h2>
+      <p class="text-sm text-stone-500 mt-1">Perjalanan kami menuju hari bahagia 🤍</p>
+    </div>
+    <div id="prewedGrid" class="grid grid-cols-2 gap-2.5 mt-5"></div>
+    <p id="prewedEmpty" class="hidden text-center text-stone-400 text-sm py-10">Foto prewed belum ditambahkan</p>
+  </section>
+
 </main>
 
 <footer class="text-center pb-10 text-xs text-stone-400 px-4">
@@ -143,8 +150,18 @@
   <p class="mt-1" id="footNames">Ahmad &amp; Ayu</p>
 </footer>
 
+<!-- Navigasi bawah ala DuitKita -->
+<nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30" style="background:rgba(255,253,248,.97); border-top:1px solid #E7DCC4; padding-bottom:env(safe-area-inset-bottom)">
+  <div class="max-w-3xl mx-auto grid grid-cols-4">
+    <button data-tab="galeri" class="navbtn tabbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="M4 18l5-5 3 3 5-5 3 3"/></svg><span>Galeri</span></button>
+    <button data-tab="upload" class="navbtn tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h2.5l2-2.5h7L17.5 8H20a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.4"/></svg><span>Upload Foto</span></button>
+    <button data-tab="ucapan" class="navbtn tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M4 8l8 6 8-6"/></svg><span>Ucapan</span></button>
+    <button data-tab="prewed" class="navbtn tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="14.5" r="5.5"/><circle cx="15.5" cy="9.5" r="5.5"/></svg><span>Prewed</span></button>
+  </div>
+</nav>
+
 <!-- Bilah unduh pilihan -->
-<div id="zipBar" class="hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-4">
+<div id="zipBar" class="hidden fixed inset-x-0 z-40 px-4 pb-4" style="bottom:64px">
   <div class="max-w-xl mx-auto card rounded-2xl shadow-lg px-4 py-3 flex flex-wrap items-center gap-2">
     <span id="zipCount" class="text-sm font-semibold flex-1">0 dipilih</span>
     <button id="btnSelectAll" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">Pilih Semua</button>
@@ -260,14 +277,9 @@ $("upName").addEventListener("change", () => localStorage.setItem("galeriNikahNa
 
 /* ---------- Tab ---------- */
 function showTab(name) {
-  ["galeri", "upload", "ucapan"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
-  document.querySelectorAll(".tabbtn").forEach((b) => {
-    const on = b.dataset.tab === name;
-    b.classList.toggle("btn-gold", on);
-    b.classList.toggle("bg-white", !on);
-    b.classList.toggle("border", !on);
-    b.classList.toggle("border-stone-300", !on);
-  });
+  ["galeri", "upload", "ucapan", "prewed"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
+  document.querySelectorAll(".tabbtn").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  if (name === "prewed" && !prewedLoaded) loadPrewed();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll(".tabbtn").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -315,6 +327,7 @@ function renderLb() {
   $("lbCaption").textContent = p.caption || "";
   $("lbLikeCount").textContent = p.likes || 0;
   $("lbLike").firstChild.textContent = likedSet.has(p.id) ? "❤️ " : "🤍 ";
+  $("lbLike").classList.toggle("hidden", !!p.prewed);
 }
 $("lbClose").addEventListener("click", closeLightbox);
 $("lbDownload").addEventListener("click", async () => {
@@ -343,6 +356,27 @@ $("lbLike").addEventListener("click", async () => {
   await sb.rpc("increment_like", { photo_id: p.id });
 });
 document.addEventListener("keydown", (e) => { if (!$("lightbox").classList.contains("hidden")) { if (e.key === "Escape") closeLightbox(); if (e.key === "ArrowLeft") $("lbPrev").click(); if (e.key === "ArrowRight") $("lbNext").click(); } });
+
+/* ---------- Galeri Prewed ---------- */
+let prewedList = [];
+let prewedLoaded = false;
+async function loadPrewed() {
+  const { data, error } = await sb.from("prewed_photos").select("*").order("sort", { ascending: true }).order("created_at", { ascending: true });
+  if (error) { console.error(error); return; }
+  prewedLoaded = true;
+  prewedList = (data || []).map((r) => ({ id: "prewed-" + r.id, path: r.path, caption: r.caption || "", uploader_name: CONFIG.COUPLE_NAMES, kind: "image", likes: 0, prewed: true }));
+  $("prewedEmpty").classList.toggle("hidden", prewedList.length > 0);
+  $("prewedGrid").innerHTML = prewedList.map((p, i) => `
+    <button class="photo-tile relative rounded-2xl overflow-hidden aspect-square bg-stone-200 fade-in" data-pw="${i}">
+      <img src="${pubUrl(p.path)}" class="w-full h-full object-cover" loading="lazy" alt="">
+    </button>`).join("");
+  $("prewedGrid").querySelectorAll("[data-pw]").forEach((el) => el.addEventListener("click", () => {
+    lbList = prewedList; lbIdx = Number(el.dataset.pw);
+    $("lightbox").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    renderLb();
+  }));
+}
 
 /* ---------- Upload ---------- */
 function uploadClosed() { return CONFIG.UPLOAD_CLOSES_AT && new Date() > new Date(CONFIG.UPLOAD_CLOSES_AT); }
