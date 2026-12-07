@@ -381,6 +381,7 @@ function showTab(name) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll(".tabbtn").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+showTab("upload");
 
 /* ---------- Galeri ---------- */
 let photosLoadedOnce = false;
@@ -721,6 +722,7 @@ $("btnUpload").addEventListener("click", async () => {
   selectedFiles = []; $("upPreview").innerHTML = ""; $("upCaption").value = "";
   $("btnUpload").disabled = true;
   loadPhotos();
+  if (ok) setTimeout(() => showTab("galeri"), 1600);
 });
 
 /* ---------- Mode Pilih & Unduh ZIP ---------- */
