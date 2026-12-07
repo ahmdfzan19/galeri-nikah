@@ -31,6 +31,8 @@
   .photo-tile img, .photo-tile video { transition: transform .35s ease; }
   .photo-tile:hover img, .photo-tile:hover video { transform: scale(1.04); }
   .fade-in { animation: fadeIn .45s ease both; }
+  .music-playing { animation: pulseGold 1.6s ease-in-out infinite; }
+  @keyframes pulseGold { 0%,100% { box-shadow: 0 0 0 0 rgba(169,133,72,.45); } 50% { box-shadow: 0 0 0 9px rgba(169,133,72,0); } }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: none; } }
   .slide-img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition: opacity 1.2s ease; background:#111; }
   .slide-img.on { opacity:1; }
@@ -53,7 +55,6 @@
   <p class="mt-3"><span id="weddingDateText" class="inline-block px-4 py-1.5 rounded-full border text-[13px] font-semibold tracking-wide" style="border-color:#D8C9A8; color:#6B5B3E; background:#FFFDF8"></span></p>
   <div class="flex flex-wrap items-center justify-center gap-2 mt-3">
     <span id="countdownText" class="inline-block px-3.5 py-1.5 rounded-full text-[12px] font-semibold" style="background:#F6EFE0; color:#8A6D3B; border:1px solid #E7DCC4"></span>
-    <button id="btnMusic" class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-white shadow border" style="border-color:#E7DCC4; color:#8A6D3B">🎵 Kusuma Wijaya: Mati</button>
   </div>
   <div class="divider-orn max-w-xs mx-auto mt-5"><svg width="20" height="20" viewBox="0 0 72 72" fill="none" stroke="#A98548" stroke-width="3"><ellipse cx="36" cy="18" rx="11" ry="18"/><ellipse cx="36" cy="54" rx="11" ry="18"/><ellipse cx="18" cy="36" rx="18" ry="11"/><ellipse cx="54" cy="36" rx="18" ry="11"/><circle cx="36" cy="36" r="3.5" fill="#A98548" stroke="none"/></svg></div>
   <p class="mt-4 text-sm text-stone-600 max-w-md mx-auto">Sugeng rawuh 🤍 Abadikan momen candid kamu di acara kami, lalu bagikan di sini — biar kami bisa melihat hari bahagia ini dari mata kalian.</p>
@@ -189,6 +190,10 @@
   <p class="mt-1" id="footNames">Ahmad &amp; Ayu</p>
   <p class="text-[10px] text-stone-300 mt-1">Musik: “Kusuma Wijaya” — rekaman Kinanthi Nugroho (Proyek Swarajati), lisensi CC BY-SA, via Wikimedia Commons</p>
 </footer>
+
+<!-- Tombol musik melayang -->
+<button id="btnMusic" aria-label="Putar musik Kusuma Wijaya" class="fixed z-40 w-11 h-11 rounded-full bg-white shadow-lg border flex items-center justify-center text-[19px]" style="bottom:20px; right:16px; border-color:#E7DCC4">🎵</button>
+<div id="musicHint" class="fixed z-40 px-3 py-1.5 rounded-full text-[11px] font-semibold text-white shadow transition-opacity duration-700" style="bottom:31px; right:68px; background:#33241A">Putar Kusuma Wijaya 🎶</div>
 
 <!-- Bilah unduh pilihan -->
 <div id="zipBar" class="hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-4">
@@ -351,12 +356,21 @@ $("upName").addEventListener("change", () => localStorage.setItem("galeriNikahNa
 
 /* ---------- Musik Kusuma Wijaya (MP3, loop) ---------- */
 const bgMusic = $("bgMusic");
+function updateMusicBtn() {
+  const b = $("btnMusic");
+  b.textContent = bgMusic.paused ? "🎵" : "🔊";
+  b.style.background = bgMusic.paused ? "#fff" : "#F3E7CE";
+  b.classList.toggle("music-playing", !bgMusic.paused);
+}
+function hideMusicHint() { const h = $("musicHint"); if (h) h.style.opacity = "0"; setTimeout(() => { const h2 = $("musicHint"); if (h2) h2.remove(); }, 750); }
+setTimeout(hideMusicHint, 6000);
 $("btnMusic").addEventListener("click", async () => {
+  hideMusicHint();
   if (bgMusic.paused) {
     try { await bgMusic.play(); }
     catch (e) { toast("Musik belum bisa diputar — coba ketuk lagi ya"); return; }
   } else bgMusic.pause();
-  $("btnMusic").textContent = bgMusic.paused ? "🎵 Kusuma Wijaya: Mati" : "🎵 Kusuma Wijaya: Nyala";
+  updateMusicBtn();
 });
 
 /* ---------- Tab ---------- */
@@ -719,6 +733,8 @@ function setSelectMode(on) {
   selectMode = on;
   if (!on) selectedIds.clear();
   $("zipBar").classList.toggle("hidden", !on);
+  $("btnMusic").style.bottom = on ? "96px" : "20px";
+  const mh = $("musicHint"); if (mh) mh.style.bottom = on ? "107px" : "31px";
   if (!on) $("collageHint").classList.add("hidden");
   $("btnSelectMode").textContent = on ? "☑️ Mode Pilih Aktif" : "☑️ Pilih Foto";
   $("btnCollageEntry").classList.toggle("hidden", on);
