@@ -112,11 +112,27 @@
 
 <!-- Bilah unduh pilihan -->
 <div id="zipBar" class="hidden fixed bottom-0 inset-x-0 z-40 px-4 pb-4">
-  <div class="max-w-xl mx-auto card rounded-2xl shadow-lg px-4 py-3 flex items-center gap-2">
+  <div class="max-w-xl mx-auto card rounded-2xl shadow-lg px-4 py-3 flex flex-wrap items-center gap-2">
     <span id="zipCount" class="text-sm font-semibold flex-1">0 dipilih</span>
     <button id="btnSelectAll" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">Pilih Semua</button>
     <button id="btnZip" class="text-xs font-semibold px-3 py-2 rounded-full text-white disabled:opacity-40" style="background:#A98548">⬇ ZIP</button>
+    <button id="btnDeleteSel" class="text-xs font-semibold px-3 py-2 rounded-full bg-red-50 text-red-600">🗑 Hapus</button>
     <button id="btnSelectDone" class="text-xs font-semibold px-3 py-2 rounded-full bg-stone-100">✕ Selesai</button>
+  </div>
+</div>
+
+<!-- Modal hapus foto -->
+<div id="delModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center px-5" style="background:rgba(40,32,18,.45)">
+  <div class="card rounded-3xl p-6 w-full max-w-sm shadow-xl">
+    <h3 class="font-display text-xl font-semibold">Hapus foto terpilih?</h3>
+    <p id="delText" class="text-sm text-stone-500 mt-1.5"></p>
+    <label class="block mt-4 text-sm font-semibold">Kode hapus (khusus pengantin)</label>
+    <input id="delCode" type="password" placeholder="Masukkan kode rahasia kamu" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
+    <p id="delError" class="hidden text-sm text-red-600 mt-2"></p>
+    <div class="flex gap-2 mt-5">
+      <button id="delCancel" class="flex-1 py-3 rounded-full bg-stone-100 text-sm font-semibold">Batal</button>
+      <button id="delConfirm" class="flex-1 py-3 rounded-full text-white text-sm font-semibold" style="background:#C0392B">Ya, Hapus</button>
+    </div>
   </div>
 </div>
 
@@ -129,14 +145,14 @@
     <button id="lbPrev" class="text-stone-300 text-5xl px-1 select-none">‹</button>
     <div class="bg-white p-3 pb-2 rounded-lg max-h-full flex flex-col items-center" style="box-shadow:0 20px 55px rgba(96,74,32,.28)">
       <div id="lbBody" class="flex items-center justify-center min-h-0"></div>
-      <p id="lbCaption" class="text-center text-stone-600 font-display italic text-base pt-3 px-2"></p>
+      <p id="lbCaption" class="text-center text-stone-700 text-[15px] font-medium leading-snug pt-3 px-2"></p>
       <p id="lbBy" class="text-center text-xs text-stone-400 pb-1.5 px-2"></p>
     </div>
     <button id="lbNext" class="text-stone-300 text-5xl px-1 select-none">›</button>
   </div>
   <div class="flex justify-center gap-3 p-5">
     <button id="lbLike" class="px-5 py-2.5 rounded-full bg-white text-stone-700 text-sm font-semibold border border-stone-300 shadow-sm">🤍 <span id="lbLikeCount">0</span></button>
-    <a id="lbDownload" href="#" download class="px-5 py-2.5 rounded-full text-sm font-semibold text-white" style="background:var(--gold)">⬇ Download Foto</a>
+    <button id="lbDownload" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white" style="background:var(--gold)">⬇ Download Foto</button>
   </div>
 </div>
 
@@ -161,9 +177,9 @@ const CONFIG = {
   SUPABASE_URL: "https://xyagjzsvorkcgtnkbzha.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh5YWdqenN2b3JrY2d0bmtiemhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MjA0NjUsImV4cCI6MjExMjE5NjQ2NX0.SfONiGTS4bj10jA8Js7b2q0Er4NgbYmQs06hoXj31-Y",
   COUPLE_NAMES: "Ahmad & Ayu",
-  WEDDING_DATE_TEXT: "",            // cth: "Sabtu, 3 Januari 2027 · Kendal"
+  WEDDING_DATE_TEXT: "Sabtu, 9 Januari 2027", // tanggal nikah Ahmad & Ayu
   MODERATION: false,                // false = foto langsung tampil, tanpa persetujuan
-  UPLOAD_CLOSES_AT: ""              // cth "2027-01-14T23:59:59+07:00" — kosong = selalu terbuka
+  UPLOAD_CLOSES_AT: "2027-01-10T23:59:59+07:00" // upload ditutup H+1 malam
 };
 
 /* ================================================================ */
@@ -248,9 +264,24 @@ function renderLb() {
   $("lbCaption").textContent = p.caption || "";
   $("lbLikeCount").textContent = p.likes || 0;
   $("lbLike").firstChild.textContent = likedSet.has(p.id) ? "❤️ " : "🤍 ";
-  $("lbDownload").href = pubUrl(p.path);
 }
 $("lbClose").addEventListener("click", closeLightbox);
+$("lbDownload").addEventListener("click", async () => {
+  const p = lbList[lbIdx]; if (!p) return;
+  const btn = $("lbDownload"); const old = btn.textContent;
+  btn.disabled = true; btn.textContent = "⏳ Mengunduh…";
+  try {
+    const r = await fetch(pubUrl(p.path)); if (!r.ok) throw 0;
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = p.path.split("/").pop();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    btn.textContent = "✅ Tersimpan di HP";
+  } catch (e) { btn.textContent = "Gagal — coba lagi"; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = old; }, 1800);
+});
 $("lbPrev").addEventListener("click", () => { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; renderLb(); });
 $("lbNext").addEventListener("click", () => { lbIdx = (lbIdx + 1) % lbList.length; renderLb(); });
 $("lbLike").addEventListener("click", async () => {
@@ -368,6 +399,46 @@ $("btnZip").addEventListener("click", async () => {
     selectedIds.clear(); updateZipBar(); renderGallery();
   } catch (e) { $("zipCount").textContent = "Gagal membuat ZIP, coba lagi"; }
   btn.disabled = selectedIds.size === 0; btn.textContent = "⬇ ZIP";
+});
+
+/* ---------- Hapus foto (khusus pengantin, pakai kode rahasia) ---------- */
+let delCodeMem = sessionStorage.getItem("galeriDelCode") || "";
+$("btnDeleteSel").addEventListener("click", () => {
+  if (!selectedIds.size) { $("zipCount").textContent = "Pilih dulu fotonya"; return; }
+  $("delText").textContent = selectedIds.size + " foto akan dihapus permanen dari galeri. Nggak bisa dibatalkan.";
+  $("delError").classList.add("hidden");
+  $("delCode").value = delCodeMem || "";
+  $("delModal").classList.remove("hidden");
+});
+$("delCancel").addEventListener("click", () => $("delModal").classList.add("hidden"));
+$("delConfirm").addEventListener("click", async () => {
+  const code = $("delCode").value.trim();
+  const err = $("delError");
+  if (!code) { err.textContent = "Kode hapus belum diisi."; err.classList.remove("hidden"); return; }
+  const btn = $("delConfirm"); btn.disabled = true; btn.textContent = "Menghapus…";
+  const chosen = photos.filter((p) => selectedIds.has(p.id));
+  let okCount = 0, wrongCode = false, failed = false;
+  for (const p of chosen) {
+    const { data, error } = await sb.rpc("delete_photo", { p_id: p.id, p_secret: code });
+    if (error) { failed = true; break; }
+    if (data === true) okCount++; else { wrongCode = true; break; }
+  }
+  btn.disabled = false; btn.textContent = "Ya, Hapus";
+  if (wrongCode) {
+    sessionStorage.removeItem("galeriDelCode"); delCodeMem = "";
+    err.textContent = "Kode hapus salah. Coba lagi."; err.classList.remove("hidden");
+    if (okCount) await loadPhotos();
+    return;
+  }
+  if (failed && !okCount) {
+    err.textContent = "Fitur hapus belum aktif atau lagi gangguan. Kabarin Muse ya.";
+    err.classList.remove("hidden");
+    return;
+  }
+  delCodeMem = code; sessionStorage.setItem("galeriDelCode", code);
+  $("delModal").classList.add("hidden");
+  setSelectMode(false);
+  await loadPhotos();
 });
 
 /* ---------- Slideshow ---------- */
