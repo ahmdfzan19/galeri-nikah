@@ -122,15 +122,15 @@
 
 <!-- ===== LIGHTBOX ===== -->
 <div id="lightbox" class="hidden fixed inset-0 z-50 flex flex-col" style="background:#FFFDF7">
-  <div class="flex justify-between items-center p-4">
-    <p id="lbMeta" class="text-sm text-stone-500"></p>
+  <div class="flex justify-end items-center p-4">
     <button id="lbClose" class="text-3xl leading-none px-2 text-stone-400">×</button>
   </div>
   <div class="flex-1 flex items-center justify-center px-3 min-h-0">
     <button id="lbPrev" class="text-stone-300 text-5xl px-1 select-none">‹</button>
     <div class="bg-white p-3 pb-2 rounded-lg max-h-full flex flex-col items-center" style="box-shadow:0 20px 55px rgba(96,74,32,.28)">
       <div id="lbBody" class="flex items-center justify-center min-h-0"></div>
-      <p id="lbCaption" class="text-center text-stone-600 font-display italic text-base pt-3 pb-1 px-2"></p>
+      <p id="lbCaption" class="text-center text-stone-600 font-display italic text-base pt-3 px-2"></p>
+      <p id="lbBy" class="text-center text-xs text-stone-400 pb-1.5 px-2"></p>
     </div>
     <button id="lbNext" class="text-stone-300 text-5xl px-1 select-none">›</button>
   </div>
@@ -244,7 +244,7 @@ function renderLb() {
   $("lbBody").innerHTML = p.kind === "video"
     ? `<video src="${pubUrl(p.path)}" controls autoplay class="max-h-[58vh] max-w-[84vw] rounded"></video>`
     : `<img src="${pubUrl(p.path)}" class="max-h-[58vh] max-w-[84vw] object-contain rounded" alt="">`;
-  $("lbMeta").textContent = "dari " + (p.uploader_name || "Tamu");
+  $("lbBy").textContent = "📸 dari " + (p.uploader_name || "Tamu");
   $("lbCaption").textContent = p.caption || "";
   $("lbLikeCount").textContent = p.likes || 0;
   $("lbLike").firstChild.textContent = likedSet.has(p.id) ? "❤️ " : "🤍 ";
