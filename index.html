@@ -59,8 +59,7 @@
 
   <!-- ===== TAB GALERI ===== -->
   <section id="tab-galeri">
-    <div id="chips" class="flex flex-wrap gap-2 justify-center my-5"></div>
-    <p id="galleryCount" class="text-center text-xs text-stone-400 mb-4"></p>
+    <p id="galleryCount" class="text-center text-xs text-stone-400 mt-6 mb-4"></p>
     <div id="gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     <div id="galleryEmpty" class="hidden text-center py-16">
       <p class="text-4xl mb-3">📸</p>
@@ -78,18 +77,22 @@
       <label class="block mt-6 text-sm font-semibold">Nama kamu</label>
       <input id="upName" type="text" maxlength="40" placeholder="cth: Budi (Meja 12)" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
 
-      <label class="block mt-5 text-sm font-semibold">Ikut misi foto? <span class="font-normal text-stone-400">(opsional)</span></label>
-      <select id="upMission" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white"></select>
-
       <label class="block mt-5 text-sm font-semibold">Caption <span class="font-normal text-stone-400">(opsional)</span></label>
       <input id="upCaption" type="text" maxlength="120" placeholder="Tulis caption singkat…" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
 
-      <label class="block mt-5 text-sm font-semibold">Pilih foto / video</label>
-      <label for="upFiles" class="mt-1.5 flex flex-col items-center justify-center border-2 border-dashed rounded-2xl py-10 cursor-pointer hover:bg-amber-50/50 transition" style="border-color:#D8C9A8">
-        <span class="text-4xl">🌸</span>
-        <span class="mt-2 text-sm font-semibold">Ketuk untuk memilih dari galeri HP</span>
-        <span class="text-xs text-stone-400 mt-1">Bisa banyak sekaligus · foto otomatis diperkecil · video maks 50 MB</span>
-      </label>
+      <label class="block mt-5 text-sm font-semibold">Ambil atau pilih foto / video</label>
+      <div class="grid grid-cols-2 gap-2.5 mt-1.5">
+        <label for="upCamera" class="flex flex-col items-center justify-center border-2 border-dashed rounded-2xl py-7 cursor-pointer hover:bg-amber-50/50 transition" style="border-color:#D8C9A8">
+          <span class="text-3xl">📷</span>
+          <span class="mt-1.5 text-sm font-semibold text-center px-2">Ambil Foto<br>Pakai Kamera</span>
+        </label>
+        <label for="upFiles" class="flex flex-col items-center justify-center border-2 border-dashed rounded-2xl py-7 cursor-pointer hover:bg-amber-50/50 transition" style="border-color:#D8C9A8">
+          <span class="text-3xl">🖼</span>
+          <span class="mt-1.5 text-sm font-semibold text-center px-2">Pilih dari<br>Galeri HP</span>
+        </label>
+      </div>
+      <p class="text-xs text-stone-400 mt-2 text-center">Dari galeri bisa banyak sekaligus · foto otomatis diperkecil · video maks 50 MB</p>
+      <input id="upCamera" type="file" accept="image/*" capture="environment" class="hidden">
       <input id="upFiles" type="file" accept="image/*,video/*" multiple class="hidden">
       <div id="upPreview" class="grid grid-cols-4 gap-2 mt-3"></div>
 
@@ -97,11 +100,6 @@
       <div id="upStatus" class="text-sm text-center mt-3"></div>
     </div>
 
-    <div class="card rounded-3xl p-6 mt-4 shadow-sm">
-      <h3 class="font-display text-xl font-semibold">🎯 Misi Foto</h3>
-      <p class="text-sm text-stone-500 mt-1">Selesaikan misi-misi ini biar album kami makin lengkap:</p>
-      <ul id="missionList" class="mt-3 space-y-2 text-sm"></ul>
-    </div>
   </section>
 
   <!-- ===== TAB ADMIN / PENGANTIN ===== -->
@@ -192,17 +190,7 @@ const CONFIG = {
   COUPLE_NAMES: "Ahmad & Ayu",
   WEDDING_DATE_TEXT: "",            // cth: "Sabtu, 3 Januari 2027 · Kendal"
   MODERATION: true,                 // true = foto tampil setelah disetujui pengantin
-  UPLOAD_CLOSES_AT: "",             // cth "2027-01-14T23:59:59+07:00" — kosong = selalu terbuka
-  MISSIONS: [
-    "Foto bareng pengantin",
-    "Meja paling heboh",
-    "Selfie sama tamu yang baru kenal",
-    "Outfit tamu paling kece",
-    "Momen paling lucu",
-    "Foto makanan paling menggoda",
-    "Tamu tertua & termuda bareng",
-    "Joget paling seru"
-  ]
+  UPLOAD_CLOSES_AT: ""              // cth "2027-01-14T23:59:59+07:00" — kosong = selalu terbuka
 };
 
 /* ================================================================ */
@@ -213,7 +201,6 @@ const BUCKET = "photos";
 
 let photos = [];        // foto yang sudah disetujui
 let queueList = [];     // antrean moderasi (admin)
-let filterMission = "Semua";
 let lbList = [], lbIdx = 0;
 let selectedFiles = [];
 let slideTimer = null, slideIdx = 0, slidePhotos = [];
@@ -228,8 +215,6 @@ $("footNames").textContent = CONFIG.COUPLE_NAMES;
 $("slideTitle").textContent = CONFIG.COUPLE_NAMES;
 document.title = "Galeri Foto — " + CONFIG.COUPLE_NAMES;
 if (CONFIG.WEDDING_DATE_TEXT) $("weddingDateText").textContent = CONFIG.WEDDING_DATE_TEXT;
-$("upMission").innerHTML = '<option value="">— tanpa misi —</option>' + CONFIG.MISSIONS.map((m) => `<option>${esc(m)}</option>`).join("");
-$("missionList").innerHTML = CONFIG.MISSIONS.map((m) => `<li class="flex gap-2"><span>🎯</span><span>${esc(m)}</span></li>`).join("");
 $("upName").value = localStorage.getItem("galeriNikahName") || "";
 $("upName").addEventListener("change", () => localStorage.setItem("galeriNikahName", $("upName").value.trim()));
 
@@ -252,19 +237,10 @@ async function loadPhotos() {
   const { data, error } = await sb.from("photos").select("*").eq("approved", true).order("created_at", { ascending: false });
   if (error) { console.error(error); return; }
   photos = data || [];
-  renderChips(); renderGallery();
+  renderGallery();
 }
-function renderChips() {
-  const present = [...new Set(photos.map((p) => p.mission).filter(Boolean))];
-  const chips = ["Semua", ...present];
-  if (!chips.includes(filterMission)) filterMission = "Semua";
-  $("chips").innerHTML = chips.map((c) =>
-    `<button data-m="${esc(c)}" class="chip ${c === filterMission ? "on" : ""} px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white">${esc(c)}</button>`).join("");
-  $("chips").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { filterMission = b.dataset.m; renderChips(); renderGallery(); }));
-}
-function filteredPhotos() { return filterMission === "Semua" ? photos : photos.filter((p) => p.mission === filterMission); }
 function renderGallery() {
-  const list = filteredPhotos();
+  const list = photos;
   $("galleryCount").textContent = photos.length ? photos.length + " foto dari para tamu 🤍" : "";
   $("galleryEmpty").classList.toggle("hidden", list.length > 0);
   $("gallery").innerHTML = list.map((p, i) => `
@@ -273,14 +249,13 @@ function renderGallery() {
         ? `<video src="${pubUrl(p.path)}" class="w-full h-full object-cover" muted playsinline preload="metadata"></video><span class="absolute inset-0 flex items-center justify-center text-white text-3xl" style="text-shadow:0 1px 8px rgba(0,0,0,.6)">▶</span>`
         : `<img src="${pubUrl(p.path)}" class="w-full h-full object-cover" loading="lazy" alt="">`}
       <span class="absolute bottom-0 inset-x-0 text-left px-2.5 py-1.5 text-[11px] text-white font-medium" style="background:linear-gradient(transparent, rgba(0,0,0,.55))">${esc(p.uploader_name || "Tamu")}</span>
-      ${p.mission ? `<span class="absolute top-2 left-2 text-[10px] font-semibold text-white px-2 py-0.5 rounded-full" style="background:rgba(169,133,72,.92)">🎯 ${esc(p.mission)}</span>` : ""}
     </button>`).join("");
   $("gallery").querySelectorAll(".photo-tile").forEach((el) => el.addEventListener("click", () => openLightbox(Number(el.dataset.i))));
 }
 
 /* ---------- Lightbox ---------- */
 function openLightbox(i) {
-  lbList = filteredPhotos(); lbIdx = i;
+  lbList = photos; lbIdx = i;
   $("lightbox").classList.remove("hidden");
   document.body.style.overflow = "hidden";
   renderLb();
@@ -291,7 +266,7 @@ function renderLb() {
   $("lbBody").innerHTML = p.kind === "video"
     ? `<video src="${pubUrl(p.path)}" controls autoplay class="max-h-[68vh] max-w-full rounded-lg"></video>`
     : `<img src="${pubUrl(p.path)}" class="max-h-[68vh] max-w-full object-contain rounded-lg" alt="">`;
-  $("lbMeta").textContent = "dari " + (p.uploader_name || "Tamu") + (p.mission ? " · 🎯 " + p.mission : "");
+  $("lbMeta").textContent = "dari " + (p.uploader_name || "Tamu");
   $("lbCaption").textContent = p.caption || "";
   $("lbLikeCount").textContent = p.likes || 0;
   $("lbLike").firstChild.textContent = likedSet.has(p.id) ? "❤️ " : "🤍 ";
@@ -310,17 +285,24 @@ document.addEventListener("keydown", (e) => { if (!$("lightbox").classList.conta
 
 /* ---------- Upload ---------- */
 function uploadClosed() { return CONFIG.UPLOAD_CLOSES_AT && new Date() > new Date(CONFIG.UPLOAD_CLOSES_AT); }
-$("upFiles").addEventListener("change", () => {
-  selectedFiles = [...$("upFiles").files];
-  $("upPreview").innerHTML = selectedFiles.map((f) => {
+function renderPreviews() {
+  $("upPreview").innerHTML = selectedFiles.map((f, i) => {
     const url = URL.createObjectURL(f);
-    return f.type.startsWith("video/")
-      ? `<div class="relative aspect-square rounded-xl overflow-hidden bg-black flex items-center justify-center text-white text-xl">🎬</div>`
-      : `<img src="${url}" class="aspect-square object-cover rounded-xl w-full">`;
+    const thumb = f.type.startsWith("video/")
+      ? `<div class="w-full h-full bg-black flex items-center justify-center text-white text-xl">🎬</div>`
+      : `<img src="${url}" class="w-full h-full object-cover">`;
+    return `<div class="relative aspect-square rounded-xl overflow-hidden">${thumb}<button type="button" data-rm="${i}" class="absolute top-1 right-1 bg-black/60 text-white text-[11px] rounded-full w-5 h-5 leading-none">✕</button></div>`;
   }).join("");
+  $("upPreview").querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { selectedFiles.splice(Number(b.dataset.rm), 1); renderPreviews(); }));
   $("btnUpload").disabled = selectedFiles.length === 0;
   $("upStatus").textContent = selectedFiles.length ? selectedFiles.length + " file dipilih" : "";
-});
+}
+function addFiles(input) {
+  if (input.files && input.files.length) { selectedFiles = selectedFiles.concat([...input.files]); renderPreviews(); }
+  input.value = "";
+}
+$("upFiles").addEventListener("change", () => addFiles($("upFiles")));
+$("upCamera").addEventListener("change", () => addFiles($("upCamera")));
 async function compressImage(file) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
@@ -350,7 +332,7 @@ $("btnUpload").addEventListener("click", async () => {
       if (up.error) throw up.error;
       const ins = await sb.from("photos").insert({
         uploader_name: name, path, caption: $("upCaption").value.trim(),
-        mission: $("upMission").value, kind: isVideo ? "video" : "image",
+        mission: "", kind: isVideo ? "video" : "image",
         approved: !CONFIG.MODERATION
       });
       if (ins.error) throw ins.error;
@@ -360,7 +342,7 @@ $("btnUpload").addEventListener("click", async () => {
   $("upStatus").innerHTML = ok
     ? `<span class="text-emerald-700 font-semibold">✅ ${ok} foto terkirim! ${CONFIG.MODERATION ? "Foto kamu akan tampil di galeri setelah disetujui pengantin 🤍" : "Foto kamu sudah tampil di galeri 🤍"}</span>` + (fail ? `<br><span class="text-red-600">${fail} file gagal terkirim.</span>` : "")
     : '<span class="text-red-600">Gagal mengirim foto. Coba lagi ya 🙏</span>';
-  selectedFiles = []; $("upFiles").value = ""; $("upPreview").innerHTML = ""; $("upCaption").value = "";
+  selectedFiles = []; $("upPreview").innerHTML = ""; $("upCaption").value = "";
   $("btnUpload").disabled = true;
   loadPhotos();
 });
@@ -386,7 +368,7 @@ function showSlide() {
   requestAnimationFrame(() => el.classList.add("on"));
   [...stage.children].slice(0, -1).forEach((old) => { old.classList.remove("on"); setTimeout(() => old.remove(), 1400); });
   $("slideCaption").textContent = p.caption || "";
-  $("slideBy").textContent = "📸 " + (p.uploader_name || "Tamu") + (p.mission ? " · 🎯 " + p.mission : "");
+  $("slideBy").textContent = "📸 " + (p.uploader_name || "Tamu");
 }
 function stopSlideshow() {
   clearInterval(slideTimer);
