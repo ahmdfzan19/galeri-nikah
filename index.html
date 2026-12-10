@@ -42,6 +42,16 @@
   input:focus, select:focus, textarea:focus { border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(169,133,72,.15); }
 .heart-float { position: fixed; z-index: 80; pointer-events: none; animation: heartUp 1.3s ease-out forwards; }
 @keyframes heartUp { 0% { transform: translate(-50%, 0) scale(.6) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--drift)), -170px) scale(1.15) rotate(var(--spin)); opacity: 0; } }
+/* Our Story — garis waktu */
+.story-wrap { position: relative; margin-left: 10px; padding-left: 26px; border-left: 2px solid #E7DCC4; }
+.story-chapter { position: relative; padding-bottom: 34px; }
+.story-chapter:last-child { padding-bottom: 6px; }
+.story-dot { position: absolute; left: -33px; top: 5px; width: 12px; height: 12px; border-radius: 9999px; background: var(--gold); border: 2px solid var(--ivory); box-shadow: 0 0 0 2px #E7DCC4; }
+.story-bab { font-size: 10px; letter-spacing: .3em; font-weight: 700; color: var(--gold); }
+.story-date { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 9999px; background: #F6EFE0; border: 1px solid #E7DCC4; font-size: 11px; font-weight: 600; color: #8A6D3B; }
+.story-photo { margin-top: 12px; border-radius: 16px; overflow: hidden; border: 1px solid #E7DCC4; }
+.story-photo img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+@media (max-width: 420px) { .toptab { font-size: 12.5px; padding: 11px 1px 12px; } }
 .bug-float { position: fixed; z-index: 80; pointer-events: none; animation: flutterUp 1.9s ease-out forwards; }
 @keyframes flutterUp { 0% { transform: translate(-50%, 0) scale(.7) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 30% { transform: translate(calc(-50% - 26px), -62px) scale(.95) rotate(-11deg); } 55% { transform: translate(calc(-50% + 24px), -118px) scale(1.05) rotate(9deg); } 80% { transform: translate(calc(-50% - 14px), -168px) scale(1.1) rotate(-6deg); } 100% { transform: translate(calc(-50% + var(--drift)), -215px) scale(1.15) rotate(0deg); opacity: 0; } }
 </style>
@@ -67,6 +77,7 @@
     <button data-tab="upload" class="toptab tabbtn">Upload Foto</button>
     <button data-tab="ucapan" class="toptab tabbtn">Ucapan</button>
     <button data-tab="prewed" class="toptab tabbtn">Prewed</button>
+    <button data-tab="story" class="toptab tabbtn">Our Story</button>
   </div>
 </div>
 
@@ -183,6 +194,62 @@
       <input id="pwCaption" type="text" maxlength="120" placeholder="cth: Prewed di Kota Lama" class="mt-1.5 w-full border border-stone-300 rounded-xl px-4 py-3 text-sm bg-white">
       <button id="btnPwUpload" class="btn-gold w-full mt-4 py-3 rounded-xl font-semibold text-sm">Upload ke Galeri Prewed</button>
       <div id="pwStatus" class="text-sm text-center mt-3"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB OUR STORY ===== -->
+  <section id="tab-story" class="hidden">
+    <div class="text-center mt-6">
+      <h2 class="font-display text-2xl font-semibold" style="color:var(--sogan)">Our Story</h2>
+      <p class="text-sm text-stone-500 mt-1">Cerita Ojan &amp; Ayu, dari teman kerja sampai lamaran 🤍</p>
+    </div>
+    <div class="story-wrap mt-8 max-w-xl mx-auto">
+      <div class="story-chapter">
+        <div class="story-dot"></div>
+        <p class="story-bab">BAB 1</p>
+        <h3 class="font-display text-xl font-semibold mt-1" style="color:var(--sogan)">Teman Kerja, Jalan Masing-Masing</h3>
+        <div class="story-photo hidden"></div>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2.5">Dulu kami hanya teman kerja. Saling kenal, saling sapa, tapi masing-masing sudah punya pasangan dan menjalani jalannya sendiri-sendiri. Tidak ada yang menyangka, cerita kami justru baru dimulai setelah keduanya sama-sama sendiri.</p>
+      </div>
+      <div class="story-chapter">
+        <div class="story-dot"></div>
+        <p class="story-bab">BAB 2</p>
+        <h3 class="font-display text-xl font-semibold mt-1" style="color:var(--sogan)">&ldquo;Mau, tapi Belum Pernah Naik Gunung 🙃&rdquo;</h3>
+        <span class="story-date">25 April 2023</span>
+        <div class="story-photo hidden"></div>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2.5">Hari itu Ojan membuat status: mencari teman untuk naik gunung. Dari sekian banyak yang melihat, satu balasan yang paling membekas datang dari Ayu — <em>&ldquo;Mau tp blm pernah naik gunung 🙃&rdquo;</em></p>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2">Dari balasan sederhana itu, obrolan kami jadi intens. Sampai akhirnya kami bertemu di Djournal Coffee, Setiabudi. Awalnya hanya basa-basi mengajak bertemu — ternyata Ayu mau. Dan ternyata, ngobrol dengannya seseru itu.</p>
+      </div>
+      <div class="story-chapter">
+        <div class="story-dot"></div>
+        <p class="story-bab">BAB 3</p>
+        <h3 class="font-display text-xl font-semibold mt-1" style="color:var(--sogan)">Akhirnya, Serius</h3>
+        <span class="story-date">25 Januari 2025</span>
+        <div class="story-photo hidden"></div>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2.5">Setelah sekian lama dekat dan melewati banyak drama, Ojan akhirnya mengungkapkan isi hatinya: ia ingin serius. Hari itu, kami resmi jadian — bukan lagi sekadar teman ngobrol, tapi dua orang yang memilih untuk berjalan ke arah yang sama.</p>
+      </div>
+      <div class="story-chapter">
+        <div class="story-dot"></div>
+        <p class="story-bab">BAB 4</p>
+        <h3 class="font-display text-xl font-semibold mt-1" style="color:var(--sogan)">Lamaran</h3>
+        <span class="story-date">30 Agustus &amp; 3 Oktober 2026</span>
+        <div class="story-photo hidden"></div>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2.5">Pada 30 Agustus 2026, Ojan berangkat ke Kendal sendirian untuk menyatakan niat seriusnya, sekaligus mencari tanggal yang tepat untuk membawa keluarga. Tanggal itu pun ditemukan: 3 Oktober 2026, kedua keluarga bertemu — dan hari itu menjadi hari lamaran kami.</p>
+      </div>
+      <div class="story-chapter">
+        <div class="story-dot"></div>
+        <p class="story-bab">BAB 5</p>
+        <h3 class="font-display text-xl font-semibold mt-1" style="color:var(--sogan)">Sengiw</h3>
+        <div class="story-photo hidden"></div>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2.5">Di antara kami, ada panggilan sayang: <em>&ldquo;sengiw&rdquo;</em>, atau cukup <em>&ldquo;seng&rdquo;</em>. Sederhana saja tandanya — kalau panggilan itu hilang, berarti kami sedang marahan. Untungnya, tidak pernah lama.</p>
+      </div>
+      <div class="story-chapter">
+        <div class="story-dot"></div>
+        <p class="story-bab">PENUTUP</p>
+        <h3 class="font-display text-xl font-semibold mt-1" style="color:var(--sogan)">Menuju 9 Januari 2027</h3>
+        <span class="story-date">Sabtu, 9 Januari 2027</span>
+        <p class="text-sm leading-relaxed text-stone-600 mt-2.5">Dari teman kerja, status naik gunung, sampai lamaran — kini kami menghitung hari menuju Sabtu, 9 Januari 2027. Terima kasih sudah menjadi bagian dari cerita kami. Sampai jumpa di hari bahagia itu 🤍</p>
+      </div>
     </div>
   </section>
 
@@ -416,9 +483,10 @@ document.addEventListener("click", startMusicOnFirstTap, true);
 
 /* ---------- Tab ---------- */
 function showTab(name) {
-  ["galeri", "upload", "ucapan", "prewed"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
+  ["galeri", "upload", "ucapan", "prewed", "story"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== name));
   document.querySelectorAll(".tabbtn").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   if (name === "prewed" && !prewedLoaded) loadPrewed();
+  if (name === "story") loadStoryPhotos();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll(".tabbtn").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
@@ -579,6 +647,22 @@ async function loadPrewed() {
     document.body.style.overflow = "hidden";
     renderLb();
   }));
+}
+
+/* ---------- Our Story: foto prewed di tiap bab ---------- */
+let storyPhotosDone = false;
+async function loadStoryPhotos() {
+  if (storyPhotosDone) return;
+  if (!prewedLoaded) await loadPrewed();
+  const items = prewedList.filter((x) => x.sort >= 0);
+  if (!items.length) return;
+  storyPhotosDone = true;
+  const slots = document.querySelectorAll(".story-photo");
+  slots.forEach((el, i) => {
+    const p = items[Math.min(items.length - 1, Math.floor(i * items.length / slots.length))];
+    el.innerHTML = `<img src="${thumbUrl(p.path)}" onerror="this.onerror=null;this.src='${pubUrl(p.path)}'" loading="lazy" alt="">`;
+    el.classList.remove("hidden");
+  });
 }
 
 /* ---------- Spotlight berdampingan + Hapus Prewed ---------- */
