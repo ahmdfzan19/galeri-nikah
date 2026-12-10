@@ -382,6 +382,7 @@ function updateMusicBtn() {
 function hideMusicHint() { const h = $("musicHint"); if (h) h.style.opacity = "0"; setTimeout(() => { const h2 = $("musicHint"); if (h2) h2.remove(); }, 750); }
 setTimeout(hideMusicHint, 6000);
 $("btnMusic").addEventListener("click", async () => {
+  musicAutoStarted = true; // tamu pegang kendali manual — jangan auto-nyala lagi
   hideMusicHint();
   if (bgMusic.paused) {
     try { await bgMusic.play(); }
@@ -389,6 +390,29 @@ $("btnMusic").addEventListener("click", async () => {
   } else bgMusic.pause();
   updateMusicBtn();
 });
+/* Ketukan pertama di mana saja langsung menyalakan musik.
+   Browser melarang suara autoplay sebelum ada interaksi, jadi ketukan
+   pertama tamu (tab, foto, tombol apa pun) dipakai buat mulai. */
+let musicAutoStarted = false;
+function fadeInMusic() {
+  bgMusic.volume = 0;
+  const step = setInterval(() => {
+    bgMusic.volume = Math.min(1, bgMusic.volume + 0.08);
+    if (bgMusic.volume >= 1) clearInterval(step);
+  }, 120);
+}
+function startMusicOnFirstTap(e) {
+  if (musicAutoStarted || !bgMusic.paused) return;
+  if (e.target.closest && e.target.closest("#btnMusic")) return; // tombol musik urus sendiri
+  musicAutoStarted = true; // kunci dulu biar pointerdown+click tidak dobel
+  hideMusicHint();
+  bgMusic.play().then(() => {
+    fadeInMusic();
+    updateMusicBtn();
+  }).catch(() => { musicAutoStarted = false; /* belum boleh bunyi — coba lagi di ketukan berikutnya */ });
+}
+document.addEventListener("pointerdown", startMusicOnFirstTap, true);
+document.addEventListener("click", startMusicOnFirstTap, true);
 
 /* ---------- Tab ---------- */
 function showTab(name) {
