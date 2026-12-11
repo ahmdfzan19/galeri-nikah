@@ -684,11 +684,16 @@ async function loadPrewed() {
 
 /* ---------- Our Story: foto prewed di tiap bab ---------- */
 let storyPhotosDone = false;
+let storyPhotosTries = 0;
 async function loadStoryPhotos() {
   if (storyPhotosDone) return;
   if (!prewedLoaded) await loadPrewed();
   const items = prewedList.filter((x) => x.sort >= 0);
-  if (!items.length) return;
+  if (!items.length) {
+    // Sinyal tamu bisa ngadat sesaat: coba lagi berkala sampai fotonya dapat
+    if (storyPhotosTries < 10) { storyPhotosTries++; setTimeout(loadStoryPhotos, 4000); }
+    return;
+  }
   storyPhotosDone = true;
   const slots = document.querySelectorAll(".story-photo");
   slots.forEach((el, i) => {
@@ -1240,6 +1245,7 @@ $("btnStopSlide").addEventListener("click", stopSlideshow);
 /* ---------- Init ---------- */
 loadPhotos();
 loadWishes();
+loadStoryPhotos(); // muat foto Our Story sejak awal, biar siap sebelum tabnya dibuka
 setInterval(() => { if (document.visibilityState === "visible" && $("lightbox").classList.contains("hidden") && $("slideshow").classList.contains("hidden")) { loadPhotos(); loadWishes(); } }, 20000);
 </script>
 </body>
