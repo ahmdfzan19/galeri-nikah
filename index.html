@@ -712,6 +712,7 @@ $("lbLike").addEventListener("click", async () => {
   likedSet.add(p.id); localStorage.setItem("galeriNikahLikes", JSON.stringify([...likedSet]));
   p.likes = (p.likes || 0) + 1; renderLb();
   burstHearts($("lbLike"));
+  flyButterflies(14);
   await sb.rpc("increment_like", { photo_id: p.id });
 });
 document.addEventListener("keydown", (e) => { if (!$("lightbox").classList.contains("hidden")) { if (e.key === "Escape") closeLightbox(); if (e.key === "ArrowLeft") $("lbPrev").click(); if (e.key === "ArrowRight") $("lbNext").click(); } });
@@ -1100,7 +1101,7 @@ function burstHearts(anchorEl) {
   if (!anchorEl) return;
   const r = anchorEl.getBoundingClientRect();
   const glyphs = ["❤️", "🤍", "💛", "✨", "🩷"];
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 14; i++) {
     const s = document.createElement("span");
     s.className = "heart-float";
     s.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
