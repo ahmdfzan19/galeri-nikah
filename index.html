@@ -549,11 +549,21 @@ document.addEventListener("click", startMusicOnFirstTap, true);
 
 /* ---------- Info Acara ---------- */
 // Jadwal diisi menyusul: tambah baris { jam: "08.00", acara: "Akad nikah" }
-const JADWAL_ACARA = [];
+const JADWAL_ACARA = [
+  { jam: "07.30", acara: "Akad nikah" },
+  { jam: "09.30", acara: "Sungkeman" },
+  { jam: "10.30", acara: "Resepsi" }
+];
 if (JADWAL_ACARA.length) {
   $("infoJadwal").classList.remove("hidden");
-  $("infoJadwalList").innerHTML = JADWAL_ACARA.map((j) =>
-    `<p><strong>${j.jam}</strong> — ${j.acara}</p>`).join("");
+  $("infoJadwalList").innerHTML =
+    '<div style="position:relative;max-width:270px;margin:10px auto 2px;text-align:left">' +
+    '<div style="position:absolute;left:63px;top:8px;bottom:8px;width:2px;background:linear-gradient(#D8C9A8,#B08D4C,#D8C9A8);border-radius:2px"></div>' +
+    JADWAL_ACARA.map((j) =>
+      '<div style="display:flex;align-items:baseline;gap:10px;padding:5px 0;position:relative">' +
+      '<span style="width:44px;text-align:right;font-weight:700;color:#8A6D3B;font-size:13px">' + j.jam + '</span>' +
+      '<span style="width:9px;height:9px;border-radius:50%;background:#B08D4C;border:2px solid #FBF6EC;box-shadow:0 0 0 1.5px #D8C9A8;flex:none;transform:translateY(1px)"></span>' +
+      '<span style="font-size:14px;color:#44403C">' + j.acara + '</span></div>').join("") + '</div>';
 }
 $("btnInfoAcara").addEventListener("click", () => $("infoModal").classList.remove("hidden"));
 $("btnCloseInfo").addEventListener("click", () => $("infoModal").classList.add("hidden"));
