@@ -555,18 +555,52 @@ const JADWAL_ACARA = [
   { jam: "09.30", acara: "Sungkeman" },
   { jam: "10.30", acara: "Resepsi" }
 ];
-if (JADWAL_ACARA.length) {
+function renderJadwal() {
+  if (!JADWAL_ACARA.length) return;
   $("infoJadwal").classList.remove("hidden");
-  $("infoJadwalList").innerHTML =
+  const now = new Date();
+  const hariH = new Date(2027, 0, 9);
+  const menit = (j) => { const [h, m] = j.split(".").map(Number); return h * 60 + m; };
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const isHariH = now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 9;
+  const selesaiMin = menit(JADWAL_ACARA[JADWAL_ACARA.length - 1].jam) + 180;
+  let liveIdx = -1;
+  if (isHariH && nowMin < selesaiMin) {
+    JADWAL_ACARA.forEach((j, i) => { if (nowMin >= menit(j.jam)) liveIdx = i; });
+  }
+  let banner = "";
+  if (isHariH && liveIdx >= 0) {
+    const jalan = nowMin - menit(JADWAL_ACARA[liveIdx].jam);
+    banner = '<div style="background:#5C3D21;color:#fff;border-radius:16px;padding:14px;text-align:center;margin:12px auto 4px;max-width:300px">' +
+      '<div style="font-size:10px;letter-spacing:3px;color:#E7C98A;font-weight:700">\u25CF SEKARANG LAGI</div>' +
+      '<div style="font-family:Georgia,serif;font-size:23px;margin:3px 0">' + JADWAL_ACARA[liveIdx].acara + '</div>' +
+      '<div style="font-size:12px;opacity:.85">' + (jalan > 0 ? "Sudah jalan " + jalan + " menit" : "Baru saja dimulai") + '</div></div>';
+  } else if (now > hariH && (!isHariH || nowMin >= selesaiMin)) {
+    banner = '<div style="background:#5C3D21;color:#fff;border-radius:16px;padding:14px;text-align:center;margin:12px auto 4px;max-width:300px">' +
+      '<div style="font-family:Georgia,serif;font-size:19px">Acara selesai \u{1F90D}</div>' +
+      '<div style="font-size:12px;opacity:.85;margin-top:3px">Matur nuwun sampun kersa rawuh</div></div>';
+  }
+  $("infoJadwalList").innerHTML = banner +
     '<div style="position:relative;max-width:270px;margin:10px auto 2px;text-align:left">' +
     '<div style="position:absolute;left:63px;top:8px;bottom:8px;width:2px;background:linear-gradient(#D8C9A8,#B08D4C,#D8C9A8);border-radius:2px"></div>' +
-    JADWAL_ACARA.map((j) =>
-      '<div style="display:flex;align-items:baseline;gap:10px;padding:5px 0;position:relative">' +
-      '<span style="width:44px;text-align:right;font-weight:700;color:#8A6D3B;font-size:13px">' + j.jam + '</span>' +
-      '<span style="width:9px;height:9px;border-radius:50%;background:#B08D4C;border:2px solid #FBF6EC;box-shadow:0 0 0 1.5px #D8C9A8;flex:none;transform:translateY(1px)"></span>' +
-      '<span style="font-size:14px;color:#44403C">' + j.acara + '</span></div>').join("") + '</div>';
+    JADWAL_ACARA.map((j, i) => {
+      const done = isHariH && (i < liveIdx || nowMin >= selesaiMin);
+      const live = i === liveIdx;
+      const dot = live
+        ? 'background:#C0392B;border:2px solid #F3C6C0;box-shadow:0 0 0 5px rgba(192,57,43,.18)'
+        : 'background:#B08D4C;border:2px solid #FBF6EC;box-shadow:0 0 0 1.5px #D8C9A8';
+      const jamStyle = 'width:44px;text-align:right;font-weight:700;font-size:13px;color:' + (done ? '#B8A888;text-decoration:line-through' : '#8A6D3B');
+      const namaStyle = 'font-size:14px;color:' + (done ? '#B8A888;text-decoration:line-through' : live ? '#5C3D21;font-weight:700' : '#44403C');
+      const tag = live ? '<span style="font-size:9px;background:#C0392B;color:#fff;border-radius:99px;padding:2px 7px;margin-left:7px;letter-spacing:1px;font-weight:700;vertical-align:2px">LIVE</span>' : (done ? ' \u2713' : '');
+      return '<div style="display:flex;align-items:baseline;gap:10px;padding:5px 0;position:relative">' +
+        '<span style="' + jamStyle + '">' + j.jam + '</span>' +
+        '<span style="width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(1px);' + dot + '"></span>' +
+        '<span style="' + namaStyle + '">' + j.acara + tag + '</span></div>';
+    }).join("") + '</div>';
 }
-$("btnInfoAcara").addEventListener("click", () => $("infoModal").classList.remove("hidden"));
+renderJadwal();
+setInterval(renderJadwal, 60000);
+$("btnInfoAcara").addEventListener("click", () => { renderJadwal(); $("infoModal").classList.remove("hidden"); });
 $("btnCloseInfo").addEventListener("click", () => $("infoModal").classList.add("hidden"));
 $("infoModal").addEventListener("click", (e) => { if (e.target === $("infoModal")) $("infoModal").classList.add("hidden"); });
 
