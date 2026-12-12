@@ -82,6 +82,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 @media (max-width: 420px) { .toptab { font-size: 12.5px; padding: 11px 1px 12px; } }
 .bug-float { position: fixed; z-index: 80; pointer-events: none; animation: flutterUp 1.9s ease-out forwards; }
 @keyframes flutterUp { 0% { transform: translate(-50%, 0) scale(.7) rotate(0deg); opacity: 0; } 12% { opacity: 1; } 30% { transform: translate(calc(-50% - 26px), -62px) scale(.95) rotate(-11deg); } 55% { transform: translate(calc(-50% + 24px), -118px) scale(1.05) rotate(9deg); } 80% { transform: translate(calc(-50% - 14px), -168px) scale(1.1) rotate(-6deg); } 100% { transform: translate(calc(-50% + var(--drift)), -215px) scale(1.15) rotate(0deg); opacity: 0; } }
+/* Kupu-kupu kecil terbang melintasi layar */
+.butterfly-fly { position: fixed; z-index: 70; pointer-events: none; opacity: 0; animation: butterflyAcross linear forwards; will-change: transform, opacity; }
+.butterfly-fly.rev { animation-name: butterflyAcrossRev; }
+@keyframes butterflyAcross { 0% { transform: translate(-8vw, 0) rotate(6deg); opacity: 0; } 8% { opacity: .95; } 25% { transform: translate(22vw, calc(var(--sway) * -1)) rotate(-7deg); } 50% { transform: translate(50vw, var(--sway)) rotate(6deg); } 75% { transform: translate(78vw, calc(var(--sway) * -0.7)) rotate(-6deg); } 92% { opacity: .95; } 100% { transform: translate(108vw, calc(var(--sway) * 0.4)) rotate(4deg); opacity: 0; } }
+@keyframes butterflyAcrossRev { 0% { transform: translate(108vw, 0) scaleX(-1) rotate(6deg); opacity: 0; } 8% { opacity: .95; } 25% { transform: translate(78vw, calc(var(--sway) * -1)) scaleX(-1) rotate(-7deg); } 50% { transform: translate(50vw, var(--sway)) scaleX(-1) rotate(6deg); } 75% { transform: translate(22vw, calc(var(--sway) * -0.7)) scaleX(-1) rotate(-6deg); } 92% { opacity: .95; } 100% { transform: translate(-8vw, calc(var(--sway) * 0.4)) scaleX(-1) rotate(4deg); opacity: 0; } }
+.butterfly-fly svg, .bug-float svg { display: block; overflow: visible; filter: drop-shadow(0 2px 3px rgba(90,60,20,.25)); }
+.wing-l { transform-box: fill-box; transform-origin: 100% 55%; animation: flapL .34s ease-in-out infinite alternate; }
+.wing-r { transform-box: fill-box; transform-origin: 0% 55%; animation: flapR .34s ease-in-out infinite alternate; }
+@keyframes flapL { from { transform: scaleX(1) rotate(0deg); } to { transform: scaleX(.45) rotate(-7deg); } }
+@keyframes flapR { from { transform: scaleX(1) rotate(0deg); } to { transform: scaleX(.45) rotate(7deg); } }
+@media (prefers-reduced-motion: reduce) { .butterfly-fly { display: none; } }
 </style>
 </head>
 <body class="min-h-screen" style="background:var(--ivory)">
@@ -902,7 +913,7 @@ $("btnUpload").addEventListener("click", async () => {
   selectedFiles = []; $("upPreview").innerHTML = ""; $("upCaption").value = "";
   $("btnUpload").disabled = true;
   loadPhotos();
-  if (ok) setTimeout(() => showTab("galeri"), 1600);
+  if (ok) { flyButterflies(12); burstHearts($("btnUpload")); setTimeout(() => showTab("galeri"), 1600); }
 });
 
 /* ---------- Mode Pilih & Unduh ZIP ---------- */
@@ -1050,14 +1061,63 @@ function burstHearts(anchorEl) {
   for (let i = 0; i < 3; i++) {
     const b = document.createElement("span");
     b.className = "bug-float";
-    b.textContent = "🦋";
+    b.innerHTML = butterflySVG(Math.round(24 + Math.random() * 14));
     b.style.left = (r.left + r.width / 2 + (Math.random() * 72 - 36)) + "px";
     b.style.top = (r.top - 8) + "px";
-    b.style.fontSize = (19 + Math.random() * 11) + "px";
+
     b.style.setProperty("--drift", (Math.random() * 70 - 35) + "px");
     b.style.animationDelay = (0.12 + Math.random() * 0.3) + "s";
     document.body.appendChild(b);
     setTimeout(() => b.remove(), 2400);
+  }
+}
+
+/* ---------- Kupu-kupu Kecil Terbang (banyak jenis) ---------- */
+const BUTTERFLY_KINDS = [
+  { name: "monarch",  wing: "#F59E0B", wing2: "#D97706", edge: "#3B2A1A", spot: "#FFF7E6" },
+  { name: "morpho",   wing: "#38BDF8", wing2: "#2563EB", edge: "#172554", spot: "#DBEAFE" },
+  { name: "sakura",   wing: "#F9A8D4", wing2: "#EC4899", edge: "#831843", spot: "#FFF1F2" },
+  { name: "lavender", wing: "#C4B5FD", wing2: "#8B5CF6", edge: "#4C1D95", spot: "#F5F3FF" },
+  { name: "toska",    wing: "#5EEAD4", wing2: "#0D9488", edge: "#134E4A", spot: "#F0FDF9" },
+  { name: "lemon",    wing: "#FDE68A", wing2: "#F59E0B", edge: "#78350F", spot: "#FFFBEB" },
+  { name: "merah",    wing: "#FCA5A5", wing2: "#DC2626", edge: "#450A0A", spot: "#FEF2F2" },
+  { name: "putih",    wing: "#FFFFFF", wing2: "#E7DCC4", edge: "#A68A56", spot: "#C9AE72" },
+  { name: "hijau",    wing: "#86EFAC", wing2: "#16A34A", edge: "#052E16", spot: "#F0FDF4" },
+  { name: "ungu",     wing: "#E9D5FF", wing2: "#A855F7", edge: "#581C87", spot: "#FAF5FF" }
+];
+function butterflySVG(size) {
+  const k = BUTTERFLY_KINDS[Math.floor(Math.random() * BUTTERFLY_KINDS.length)];
+  const flapDelay = (Math.random() * 0.3).toFixed(2);
+  return `<svg width="${size}" height="${Math.round(size * 0.82)}" viewBox="0 0 44 36" aria-hidden="true">
+    <g class="wing-l" style="animation-delay:${flapDelay}s">
+      <ellipse cx="12" cy="11" rx="11" ry="8" fill="${k.wing}" stroke="${k.edge}" stroke-width="1.6" transform="rotate(-24 12 11)"/>
+      <ellipse cx="13" cy="25" rx="9" ry="7" fill="${k.wing2}" stroke="${k.edge}" stroke-width="1.6" transform="rotate(20 13 25)"/>
+      <circle cx="9" cy="9" r="2.1" fill="${k.spot}"/><circle cx="15" cy="14" r="1.4" fill="${k.spot}"/><circle cx="11" cy="26" r="1.7" fill="${k.spot}"/>
+    </g>
+    <g class="wing-r" style="animation-delay:${flapDelay}s">
+      <ellipse cx="32" cy="11" rx="11" ry="8" fill="${k.wing}" stroke="${k.edge}" stroke-width="1.6" transform="rotate(24 32 11)"/>
+      <ellipse cx="31" cy="25" rx="9" ry="7" fill="${k.wing2}" stroke="${k.edge}" stroke-width="1.6" transform="rotate(-20 31 25)"/>
+      <circle cx="35" cy="9" r="2.1" fill="${k.spot}"/><circle cx="29" cy="14" r="1.4" fill="${k.spot}"/><circle cx="33" cy="26" r="1.7" fill="${k.spot}"/>
+    </g>
+    <ellipse cx="22" cy="18" rx="2.2" ry="9" fill="${k.edge}"/>
+    <circle cx="22" cy="8" r="2.6" fill="${k.edge}"/>
+    <path d="M21 6 Q16 1 13 2 M23 6 Q28 1 31 2" stroke="${k.edge}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+function flyButterflies(count) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement("span");
+    b.className = "butterfly-fly" + (Math.random() < 0.4 ? " rev" : "");
+    b.innerHTML = butterflySVG(Math.round(20 + Math.random() * 16));
+    b.style.left = "0";
+    b.style.top = (8 + Math.random() * 62) + "vh";
+    b.style.setProperty("--sway", (26 + Math.random() * 44) + "px");
+    const dur = 9 + Math.random() * 6;
+    b.style.animationDuration = dur + "s";
+    b.style.animationDelay = (Math.random() * 2.4) + "s";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), (dur + 3) * 1000);
   }
 }
 
@@ -1246,6 +1306,7 @@ $("btnStopSlide").addEventListener("click", stopSlideshow);
 loadPhotos();
 loadWishes();
 loadStoryPhotos(); // muat foto Our Story sejak awal, biar siap sebelum tabnya dibuka
+setTimeout(() => flyButterflies(7), 700); // kupu-kupu kecil menyambut tamu yang baru membuka galeri
 setInterval(() => { if (document.visibilityState === "visible" && $("lightbox").classList.contains("hidden") && $("slideshow").classList.contains("hidden")) { loadPhotos(); loadWishes(); } }, 20000);
 </script>
 </body>
