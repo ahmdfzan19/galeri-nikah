@@ -704,9 +704,15 @@ document.addEventListener("keydown", (e) => { if (!$("lightbox").classList.conta
 /* ---------- Galeri Prewed ---------- */
 let prewedList = [];
 let prewedLoaded = false;
+let prewedTries = 0;
 async function loadPrewed() {
   const { data, error } = await sb.from("prewed_photos").select("*").order("sort", { ascending: true }).order("created_at", { ascending: true });
-  if (error) { console.error(error); return; }
+  if (error || !data) {
+    console.error(error);
+    // sinyal ngadat: coba lagi otomatis, jangan sampai tab Prewed kosong
+    if (++prewedTries <= 12) setTimeout(() => { if (!prewedLoaded) loadPrewed(); }, 4000);
+    return;
+  }
   prewedLoaded = true;
   prewedList = (data || []).map((r) => ({ id: "prewed-" + r.id, rid: r.id, sort: r.sort, path: r.path, caption: r.caption || "", uploader_name: CONFIG.COUPLE_NAMES, kind: "image", likes: 0, prewed: true }));
   renderSpotlight();
@@ -1347,6 +1353,7 @@ $("btnStopSlide").addEventListener("click", stopSlideshow);
 loadPhotos();
 loadWishes();
 loadStoryPhotos(); // muat foto Our Story sejak awal, biar siap sebelum tabnya dibuka
+loadPrewed(); // muat foto prewed sejak awal + retry otomatis kalau sinyal ngadat
 setTimeout(() => flyButterflies(7), 700); // kupu-kupu kecil menyambut tamu yang baru membuka galeri
 setInterval(() => { if (document.visibilityState === "visible" && $("lightbox").classList.contains("hidden") && $("slideshow").classList.contains("hidden")) { loadPhotos(); loadWishes(); } }, 20000);
 </script>
