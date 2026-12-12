@@ -665,26 +665,32 @@ $("lbDownload").addEventListener("click", async () => {
 function muatGambar(src) { return new Promise((res, rej) => { const im = new Image(); if (/^https?:/.test(src)) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
 async function buatStrip(daftarFoto) {
   try { await document.fonts.load("90px 'Allura'"); await document.fonts.ready; } catch (e) {}
-  const W = 940, PX = 70, PW = W - PX * 2, TOP = 70, GAP = 30, FOOT = 360;
-  const tinggiFoto = daftarFoto.map((im) => Math.round(PW * im.naturalHeight / im.naturalWidth));
+  const W = 940, PX = 80, PW = W - PX * 2, PH = Math.round(PW * 0.82), TOP = 80, GAP = 28, FOOT = 330;
   const cv = document.createElement("canvas");
   cv.width = W;
-  cv.height = TOP + tinggiFoto.reduce((a, b) => a + b, 0) + GAP * (daftarFoto.length - 1) + FOOT;
+  cv.height = TOP + daftarFoto.length * PH + GAP * (daftarFoto.length - 1) + FOOT;
   const cx = cv.getContext("2d");
   cx.fillStyle = "#FFFFFF"; cx.fillRect(0, 0, cv.width, cv.height);
   let y = TOP;
-  daftarFoto.forEach((im, i) => { cx.drawImage(im, PX, y, PW, tinggiFoto[i]); y += tinggiFoto[i] + GAP; });
+  daftarFoto.forEach((im) => {
+    const scale = Math.max(PW / im.naturalWidth, PH / im.naturalHeight);
+    const dw = im.naturalWidth * scale, dh = im.naturalHeight * scale;
+    cx.save(); cx.beginPath(); cx.rect(PX, y, PW, PH); cx.clip();
+    cx.drawImage(im, PX + (PW - dw) / 2, y + (PH - dh) / 2, dw, dh);
+    cx.restore();
+    y += PH + GAP;
+  });
   const fy = y - GAP;
   // tulisan bawah
   cx.textAlign = "center";
   cx.fillStyle = "#33241A";
-  cx.font = "96px 'Allura', cursive";
-  cx.fillText("Ojan & Ayu", W / 2, fy + 118);
+  cx.font = "88px 'Allura', cursive";
+  cx.fillText("Ojan & Ayu", W / 2, fy + 104);
   cx.font = "500 38px 'Playfair Display', serif";
-  cx.fillText("09.01.2027", W / 2, fy + 182);
+  cx.fillText("09.01.2027", W / 2, fy + 162);
   cx.font = "italic 600 44px 'Playfair Display', serif";
   const hw = "Happy Wedding";
-  cx.fillText(hw, W / 2, fy + 252);
+  cx.fillText(hw, W / 2, fy + 224);
   return new Promise((res, rej) => cv.toBlob((b) => b ? res(b) : rej(0), "image/jpeg", 0.92));
 }
 
